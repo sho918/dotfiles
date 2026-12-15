@@ -25,6 +25,10 @@ git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher
 fisher update
 
+# BetterLeaks
+mise install betterleaks
+git config --local core.hooksPath .githooks
+
 # Symlink
 mkdir -p ~/.config/{fish,tmux,alacritty,git,ghostty,cmux,wezterm,navi,zed,yazi,mise,lazygit,sketchybar}
 mkdir -p ~/.config/fish/{completions,conf.d}
@@ -115,7 +119,3 @@ npx skills add https://github.com/mathbullet/skills --skill html
 npx skills add tt-a1i/archify
 npx skills add mizchi/explainer
 ```
-
-このリポジトリでは、[BetterLeaks](https://github.com/betterleaks/betterleaks) でコミット前にステージ済みの変更を検査します。通常の `git commit`、`cc`、`cce` のいずれでも実行され、秘密情報の検出時や検査の実行エラー時はコミットを中止します。検出した値はマスクし、キーの有効性を確認する外部 API 通信は行いません。
-
-クローン後は `mise install betterleaks` と `git config --local core.hooksPath .githooks` を実行してください。フックを回避するコミットや GitHub 上の直接編集には適用されません。既存の履歴を検査する場合は `betterleaks git --redact --verbose --validation=false` を実行します。
