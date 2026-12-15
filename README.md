@@ -89,6 +89,8 @@ npx skills add obra/superpowers
 npx skills add mattpocock/skills
 npx skills add https://github.com/cursor/plugins --skill unslop
 npx skills add https://github.com/iwasa-kosui/tanteki --skill tanteki
+npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit
+npx skills add https://github.com/marycache/imozuru --skill imozuru
 
 # Git
 npx skills add https://github.com/github/awesome-copilot --skill gh-cli
