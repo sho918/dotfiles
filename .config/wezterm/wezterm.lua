@@ -2,6 +2,43 @@ local wezterm = require("wezterm")
 local smart_splits = wezterm.plugin.require("https://github.com/smart-splits-nvim/backend-wezterm")
 local balance = require("balance")
 
+-- Copy the last completed command using OSC 133 semantic zones.
+-- https://wezterm.org/config/lua/pane/get_semantic_zones.html
+local function copy_last_command(include_input)
+  return function(window, pane)
+    local zones = pane:get_semantic_zones()
+    for prompt_index = #zones, 1, -1 do
+      if zones[prompt_index].semantic_type == "Prompt" then
+        for input_index = prompt_index - 1, 1, -1 do
+          local input = zones[input_index]
+          if input.semantic_type == "Prompt" then
+            break
+          end
+          if input.semantic_type == "Input" then
+            local first = include_input and input or zones[input_index + 1]
+            if not include_input and first.semantic_type ~= "Output" then
+              -- Do not copy older output when the last command produced none.
+              window:copy_to_clipboard("", "Clipboard")
+              return
+            end
+            local last = zones[prompt_index - 1]
+            local text = pane:get_text_from_region(first.start_x, first.start_y, last.end_x, last.end_y)
+            window:copy_to_clipboard(text, "Clipboard")
+            return
+          end
+        end
+        break
+      end
+    end
+    window:toast_notification(
+      "WezTerm",
+      "No command region available to copy. Check shell integration and scrollback.",
+      nil,
+      4000
+    )
+  end
+end
+
 local config = wezterm.config_builder()
 
 -- general
@@ -110,6 +147,16 @@ config.keys = {
     mods = "LEADER",
     key = "Enter",
     action = wezterm.action.ActivateCopyMode,
+  },
+  {
+    mods = "LEADER",
+    key = "y",
+    action = wezterm.action_callback(copy_last_command(false)),
+  },
+  {
+    mods = "LEADER|SHIFT",
+    key = "Y",
+    action = wezterm.action_callback(copy_last_command(true)),
   },
   -- for Claude Code
   {
