@@ -9,23 +9,41 @@ local function copy_last_command(include_input)
     local zones = pane:get_semantic_zones()
     for prompt_index = #zones, 1, -1 do
       if zones[prompt_index].semantic_type == "Prompt" then
+        local inputs = {}
+        local last_input_index
         for input_index = prompt_index - 1, 1, -1 do
           local input = zones[input_index]
           if input.semantic_type == "Prompt" then
             break
           end
           if input.semantic_type == "Input" then
-            local first = include_input and input or zones[input_index + 1]
-            if not include_input and first.semantic_type ~= "Output" then
-              -- Do not copy older output when the last command produced none.
-              window:copy_to_clipboard("", "Clipboard")
-              return
-            end
-            local last = zones[prompt_index - 1]
-            local text = pane:get_text_from_region(first.start_x, first.start_y, last.end_x, last.end_y)
-            window:copy_to_clipboard(text, "Clipboard")
-            return
+            last_input_index = last_input_index or input_index
+            table.insert(inputs, 1, input)
           end
+        end
+        if last_input_index then
+          local parts = {}
+          if include_input then
+            local last_y = -math.huge
+            for _, input in ipairs(inputs) do
+              local start_x, start_y = input.start_x, input.start_y
+              -- fish marks the right prompt as Input too; skip the rest of that row.
+              if start_y <= last_y then
+                start_x, start_y = 0, last_y + 1
+              end
+              if start_y <= input.end_y then
+                table.insert(parts, pane:get_text_from_region(start_x, start_y, input.end_x, input.end_y))
+                last_y = input.end_y
+              end
+            end
+          end
+          local first = zones[last_input_index + 1]
+          if first.semantic_type == "Output" then
+            local last = zones[prompt_index - 1]
+            table.insert(parts, pane:get_text_from_region(first.start_x, first.start_y, last.end_x, last.end_y))
+          end
+          window:copy_to_clipboard(table.concat(parts, "\n"), "Clipboard")
+          return
         end
         break
       end
