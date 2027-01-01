@@ -114,11 +114,10 @@ map({ "n", "x" }, "<leader>fm", module_call("conform", "format", { lsp_format = 
 -- Buffers
 map("n", "<Tab>", "<cmd>bnext<cr>", { desc = "Next Buffer" })
 map("n", "<S-Tab>", "<cmd>bprevious<cr>", { desc = "Previous Buffer" })
-map("n", "<leader>x", module_call("snacks", "bufdelete.delete"), { desc = "Close Buffer" })
 map("n", "<leader>bb", "<cmd>enew<cr>", { desc = "Buffer: New" })
 map("n", "<leader>bn", "<cmd>bnext<cr>", { desc = "Buffer: Next" })
 map("n", "<leader>bp", "<cmd>bprevious<cr>", { desc = "Buffer: Prev" })
-map("n", "<leader>bd", "<cmd>bdelete<cr>", { desc = "Buffer: Delete" })
+map("n", "<leader>bd", module_call("snacks", "bufdelete.delete"), { desc = "Buffer: Delete" })
 map("n", "<leader>bD", "<cmd>bdelete!<cr>", { desc = "Buffer: Force Delete" })
 map("n", "<leader>bl", "<cmd>b#<cr>", { desc = "Buffer: Last" })
 map("n", "<leader>br", "<cmd>edit<cr>", { desc = "Buffer: Reload" })
@@ -158,14 +157,19 @@ map({ "n", "x" }, "<leader>gy", function()
 end, { desc = "Copy Git Permalink" })
 map("n", "<leader>gH", "<cmd>CodeDiff history<cr>", { desc = "Git Branch History" })
 map("n", "<leader>gs", "<cmd>CodeDiff --staged<cr>", { desc = "Git Diff (Staged)" })
-map("n", "<leader>gm", "<cmd>CodeDiff main...HEAD<cr>", { desc = "Git Diff (main)" })
-map("n", "<leader>gM", "<cmd>CodeDiff master...HEAD<cr>", { desc = "Git Diff (master)" })
+map("n", "<leader>gm", function()
+  local refs = { "origin/HEAD", "main", "master" }
+  for _, ref in ipairs(refs) do
+    if vim.system({ "git", "rev-parse", "--verify", "--quiet", ref .. "^{commit}" }):wait().code == 0 then
+      vim.cmd.CodeDiff { args = { ref .. "...HEAD" } }
+      return
+    end
+  end
+  vim.notify("No default branch found. Use :CodeDiff <base>...HEAD", vim.log.levels.WARN)
+end, { desc = "Git Diff (Default Branch)" })
 map("n", "<leader>gp", module_call("gitsigns", "preview_hunk"), { desc = "Git: Preview Hunk" })
 map("n", "<leader>gb", module_call("snacks", "git.blame_line"), { desc = "Git: Blame Line" })
 map("n", "<leader>ga", "<cmd>BlameColumnToggle<cr>", { desc = "Git: Blame Column" })
-map("n", "<leader>hr", module_call("gitsigns", "reset_hunk"), { desc = "Git: Reset Hunk" })
-map("n", "<leader>hs", module_call("gitsigns", "stage_hunk"), { desc = "Git: Stage Hunk" })
-map("n", "<leader>hu", module_call("gitsigns", "undo_stage_hunk"), { desc = "Git: Undo Stage Hunk" })
 map("n", "]c", function()
   if vim.wo.diff then
     return "]c"
@@ -302,6 +306,10 @@ map("n", "<leader>Pt", "<cmd>Critique threads<cr>", { desc = "Open PR Threads" }
 map("n", "<leader>Ps", "<cmd>Critique since<cr>", { desc = "Changes Since Last Review" })
 map("n", "<leader>Pv", "<cmd>Critique viewed<cr>", { desc = "Toggle Viewed on GitHub" })
 
+-- Project sessions
+map("n", "<leader>ss", module_call("sessions", "save"), { desc = "Save Project Session" })
+map("n", "<leader>sl", module_call("sessions", "load"), { desc = "Load Project Session" })
+
 -- Reading and navigation
 map("n", "<leader>;", module_call("dropbar.api", "pick"), { desc = "Pick Breadcrumb" })
 map("n", "<leader>mn", "<cmd>HauntAnnotate<cr>", { desc = "Add or Edit Bookmark" })
@@ -338,7 +346,7 @@ map("n", "gy", module_call("snacks", "picker.lsp_type_definitions"), { desc = "L
 map("n", "gR", module_call("snacks", "picker.lsp_references"), { desc = "LSP References" })
 map("n", "<leader>ca", module_call("vim.lsp.buf", "code_action"), { desc = "LSP Code Action" })
 map("n", "<leader>o", module_call("vim.lsp.buf", "code_action"), { desc = "LSP Code Action" })
-map("n", "<leader>r", function()
+map("n", "<leader>ra", function()
   return ":IncRename " .. vim.fn.expand "<cword>"
 end, { expr = true, desc = "LSP Rename" })
 map("n", "<leader>ld", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
@@ -356,7 +364,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
       vim.print(vim.lsp.buf.list_workspace_folders())
     end, "List Workspace Folders")
     lsp_map("<leader>D", vim.lsp.buf.type_definition, "Type Definition")
-    lsp_map("<leader>ra", vim.lsp.buf.rename, "Rename")
     map("n", "K", vim.lsp.buf.hover, opts)
     map("n", "gh", vim.lsp.buf.hover, opts)
   end,
@@ -411,6 +418,6 @@ map("n", "<leader>ps", module_call("overlook.api", "open_in_split"), { desc = "O
 map("n", "<leader>pv", module_call("overlook.api", "open_in_vsplit"), { desc = "Overlook: Open In VSplit" })
 
 -- Substitute
-map("n", "gr", module_call("substitute", "operator"), { desc = "Replace with register" })
-map("n", "grr", module_call("substitute", "line"), { desc = "Replace line with register" })
-map("x", "gr", module_call("substitute", "visual"), { desc = "Replace with register" })
+map("n", "<leader>sr", module_call("substitute", "operator"), { desc = "Replace with register" })
+map("n", "<leader>sR", module_call("substitute", "line"), { desc = "Replace line with register" })
+map("x", "<leader>sr", module_call("substitute", "visual"), { desc = "Replace with register" })

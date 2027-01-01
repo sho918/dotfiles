@@ -91,6 +91,16 @@ return {
           { section = "startup", padding = 1 },
         },
       },
+      bigfile = {
+        enabled = true,
+        setup = function(ctx)
+          local b = vim.b[ctx.buf]
+          b.completion = false
+          b.minicursorword_disable = true
+          b.minihipatterns_disable = true
+          vim.wo.foldmethod = "manual"
+        end,
+      },
       quickfile = { enabled = true },
       explorer = { enabled = true },
       indent = { enabled = true },

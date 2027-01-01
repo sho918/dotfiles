@@ -17,6 +17,7 @@
 
 - The tree opens on demand. `:edit path/to/directory` also opens it.
 - `snacks.quickfile` draws a directly opened file early. `lua/autocmds.lua` schedules `User FirstFile` once when a regular file opens. Git signs, review notes, folding, context, breadcrumbs and the status line can then load without blocking the dashboard.
+- Snacks uses the `bigfile` filetype above 1.5 MiB or 1,000 bytes per line on average. These buffers skip automatic Tree-sitter highlighting, language servers, completion, Git signs and folding providers. Reloading with `:edit` checks the size again.
 - Neorg loads on `.norg` files or `:Neorg`. Completion loads on entering Insert mode or the command line.
 - Use `nvim --startuptime /tmp/nvim-startup.log` to inspect the first redraw. Compare bare startup, directory startup and direct file opens separately. `:Lazy profile` shows plugin load times.
 
@@ -29,6 +30,12 @@
 - Selecting a project switches to that directory and immediately opens the file picker there.
 - The startup shortcuts are intentionally minimal: find files, grep, recent files, config, and quit.
 - Dashboard shortcuts are displayed on consecutive lines without blank rows between items.
+
+## Project sessions
+
+- Use `<leader>ss` to save your open files, tabs, splits and cursor positions. Close temporary windows first. Save edits separately.
+- Use `<leader>sl` to restore that layout, including from the dashboard. Restoration replaces the current buffers and stops if any buffer has unsaved edits or a terminal is open.
+- Sessions are manual. The first session command loads `mini.sessions`. Each Git worktree has one session across its branches, keyed by the working directory's Git root. Outside Git, the key is the working directory. Only sessions under `stdpath("data")/session` are used.
 
 ## Neorg
 
@@ -54,7 +61,11 @@ Open the working tree with `<leader>Rr`, pick a branch with `<leader>Rb`, or bro
 - Press `i` to comment on a line or selection and `F` for a whole file. In the popup, `Tab` changes the comment type and `Ctrl-S` saves the comment locally.
 - Press `r` to mark a file or commit reviewed and advance. `Tab` and `Shift-Tab` skip reviewed entries. `[c` and `]c` cross file boundaries, and `gc` folds unchanged lines.
 - Use `c` to list comments and `C` to copy Markdown and preview it. `q` also exports to the clipboard and closes the tab. Comments and review marks remain available after reopening.
-- Use `:Review clear` to archive comments and clear marks when finished. Branches in the same checkout share the comment store. Check `:Review preview` before sharing an export.
+- Use `:Review clear` to archive comments and clear marks when finished. Check `:Review preview` before sharing an export.
+
+Comments and reviewed marks are stored per Git worktree and branch. `:Review branch feature/a main` uses the selected target (`feature/a`) even while on `main`. Working-tree and commit reviews use the checked-out branch, or the commit hash for a detached HEAD. A remote ref such as `origin/feature/a` has its own store. Previous shared files remain on disk and are not imported.
+
+`lua/configs/review.lua` adapts the storage API of `review.nvim` 1.14.1. Check branch switching, export and clearing before changing the pinned version.
 
 These notes stay in Neovim's data directory. They do not sync with Crit or GitHub.
 
@@ -114,7 +125,7 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | Buffer       | `<leader>bb`        | New buffer                                            |
 | Buffer       | `<leader>bn`        | Next buffer                                           |
 | Buffer       | `<leader>bp`        | Previous buffer                                       |
-| Buffer       | `<leader>bd`        | Delete buffer                                         |
+| Buffer       | `<leader>bd`        | Close buffer and keep the split layout                |
 | Buffer       | `<leader>bD`        | Force delete buffer                                   |
 | Buffer       | `<leader>bl`        | Last buffer                                           |
 | Buffer       | `<leader>br`        | Reload current buffer                                 |
@@ -123,8 +134,8 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | Split        | `<leader>\`         | Vertical split                                        |
 | Editing      | `J`                 | Join arguments in brackets, otherwise native line join |
 | Editing      | `gS`                | Toggle split/join arguments (`mini.splitjoin`)        |
-| Editing      | `ga`                | Align without preview (`mini.align`)                  |
-| Editing      | `gA`                | Align with preview (`mini.align`)                     |
+| Editing      | `<leader>a`         | Align without preview (`mini.align`)                  |
+| Editing      | `<leader>A`         | Align with preview (`mini.align`)                     |
 | Window       | `<C-h>`             | Move left window (smart-splits)                       |
 | Window       | `<C-j>`             | Move down window (smart-splits)                       |
 | Window       | `<C-k>`             | Move up window (smart-splits)                         |
@@ -146,8 +157,7 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | Git          | `<leader>gs`        | CodeDiff staged                        |
 | Git          | `<leader>gh`        | File history                           |
 | Git          | `<leader>gH`        | Branch history                         |
-| Git          | `<leader>gm`        | CodeDiff main                          |
-| Git          | `<leader>gM`        | CodeDiff master                        |
+| Git          | `<leader>gm`        | Diff against origin/HEAD, main or master (in order) |
 | Git          | `<leader>gP`        | Pick a GitHub PR to review             |
 | Git          | `<leader>gr`        | Comment on a PR line or selection      |
 | Git          | `<leader>gL`        | Git history for the current line       |
@@ -158,9 +168,6 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | Git          | `<leader>cm`        | Git commits                            |
 | Terminal     | `<leader>pt`        | Pick a hidden terminal                 |
 | Git          | `<leader>gp`        | Preview hunk                           |
-| Git          | `<leader>hr`        | Reset hunk                             |
-| Git          | `<leader>hs`        | Stage hunk                             |
-| Git          | `<leader>hu`        | Undo stage hunk                        |
 | Git          | `<leader>gb`        | Blame line                             |
 | Git          | `<leader>ga`        | Blame column                           |
 | Git          | `]c`                | Next hunk                              |
@@ -203,7 +210,7 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | LSP          | `gR`                | References                             |
 | LSP          | `<leader>ca`        | Code Action                            |
 | LSP          | `<leader>o`         | Code Action                            |
-| LSP          | `<leader>r`         | Rename (IncRename)                     |
+| LSP          | `<leader>ra`        | Rename (IncRename)                     |
 | LSP          | `<leader>ld`        | Line diagnostics                       |
 | LSP          | `[d`                | Previous diagnostic                    |
 | LSP          | `]d`                | Next diagnostic                        |
@@ -223,9 +230,11 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | Overlook     | `<leader>ps`        | Open in split                          |
 | Overlook     | `<leader>pv`        | Open in vsplit                         |
 | MultiCursor  | `<C-g>`             | Add next match (multicursor.nvim)      |
-| Substitute   | `gr`                | Replace operator                       |
-| Substitute   | `grr`               | Replace line                           |
-| Substitute   | Visual `gr`         | Replace selection                      |
+| Substitute   | `<leader>sr`        | Replace operator                       |
+| Substitute   | `<leader>sR`        | Replace line                           |
+| Substitute   | Visual `<leader>sr` | Replace selection                      |
+
+Use `grr` for Neovim's built-in LSP references. For explicit hunk changes, use `:Gitsigns stage_hunk` or `:Gitsigns reset_hunk`.
 
 ### Built-in and UI mappings
 
@@ -250,7 +259,6 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | Theme     | `<leader>th` | Theme picker                 |
 | Buffers   | `<tab>`      | Next buffer                  |
 | Buffers   | `<S-tab>`    | Previous buffer              |
-| Buffers   | `<leader>x`  | Close buffer                 |
 
 ## Plugins
 
@@ -304,7 +312,7 @@ ESLint also needs a project-local ESLint installation and configuration. Use `:c
 - `folke/trouble.nvim`
 - `folke/flash.nvim`
 - `jake-stewart/multicursor.nvim`
-- `nvim-mini/mini.nvim` (`mini.align`, `mini.cursorword`, `mini.extra`, `mini.hipatterns`, `mini.tabline`, `mini.move`, `mini.splitjoin`, `mini.trailspace`, `mini.visits`)
+- `nvim-mini/mini.nvim` (`mini.align`, `mini.cursorword`, `mini.extra`, `mini.hipatterns`, `mini.tabline`, `mini.move`, `mini.splitjoin`, `mini.sessions`, `mini.visits`)
 - `kevinhwang91/nvim-bqf`
 - `kevinhwang91/nvim-ufo`, `kevinhwang91/promise-async`
 - `gbprod/substitute.nvim`
@@ -326,9 +334,9 @@ ESLint also needs a project-local ESLint installation and configuration. Use `:c
 
 ## Mini Module Scope
 
-- Enabled: `mini.align`, `mini.cursorword`, `mini.extra`, `mini.hipatterns`, `mini.tabline`, `mini.move`, `mini.splitjoin`, `mini.trailspace`, `mini.visits`
+- Enabled: `mini.align`, `mini.cursorword`, `mini.extra`, `mini.hipatterns`, `mini.tabline`, `mini.move`, `mini.splitjoin`, `mini.sessions`, `mini.visits`
 - `mini.move` keeps default mappings except Normal `<M-h>`, which stays bound to the horizontal terminal toggle.
-- Trailing full-width spaces (`U+3000`) are also highlighted.
+- A single window-local match highlights trailing whitespace, including full-width spaces (`U+3000`).
 
 ## Plugin integrations
 

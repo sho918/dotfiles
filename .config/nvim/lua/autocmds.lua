@@ -12,11 +12,27 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
   end,
 })
 
+-- Snacks skips detection when the previous filetype is still bigfile on :edit.
+vim.api.nvim_create_autocmd("BufReadPre", {
+  callback = function(args)
+    if vim.bo[args.buf].filetype == "bigfile" then
+      vim.bo[args.buf].filetype = ""
+      local b = vim.b[args.buf]
+      b.completion = nil
+      b.minicursorword_disable = nil
+      b.minihipatterns_disable = nil
+    end
+  end,
+})
+
 local treesitter_group = vim.api.nvim_create_augroup("Treesitter", { clear = true })
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "*",
   group = treesitter_group,
   callback = function(args)
+    if args.match == "bigfile" then
+      return
+    end
     local has_parser, parser = pcall(vim.treesitter.get_parser, args.buf)
     if not has_parser or not parser then
       return

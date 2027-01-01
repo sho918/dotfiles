@@ -10,7 +10,10 @@ return {
       vim.o.foldenable = true
     end,
     opts = {
-      provider_selector = function()
+      provider_selector = function(_, ft)
+        if ft == "bigfile" then
+          return ""
+        end
         return { "treesitter", "indent" }
       end,
     },
