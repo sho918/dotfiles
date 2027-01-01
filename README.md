@@ -79,39 +79,4 @@ ln -s (PWD)/.claude/settings.json ~/.claude/
 # Codex
 mkdir -p ~/.codex
 ln -s (PWD)/.codex/config.toml ~/.codex/
-
-#
-# Agent Skills
-#
-
-# Dev
-npx skills add obra/superpowers
-npx skills add mattpocock/skills
-npx skills add https://github.com/cursor/plugins --skill unslop
-npx skills add https://github.com/iwasa-kosui/tanteki --skill tanteki
-npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit
-npx skills add https://github.com/marycache/imozuru --skill imozuru
-
-# Git
-npx skills add https://github.com/github/awesome-copilot --skill gh-cli
-npx skills add https://github.com/github/awesome-copilot --skill git-commit
-
-# Design
-npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines
-npx skills add https://github.com/anthropics/skills --skill frontend-design
-npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max
-
-# React
-npx skills add https://github.com/vercel-labs/agent-skills --skill vercel-react-best-practices
-npx skills add https://github.com/vercel-labs/agent-skills --skill vercel-composition-patterns
-
-# Database
-npx skills add https://github.com/supabase/agent-skills --skill supabase-postgres-best-practices
-
-# Visualize
-npx skills add https://github.com/humanlayer/skills --skill show-me
-npx skills add https://github.com/cathrynlavery/diagram-design --skill diagram-design
-npx skills add https://github.com/mathbullet/skills --skill html
-npx skills add tt-a1i/archify
-npx skills add mizchi/explainer
 ```
