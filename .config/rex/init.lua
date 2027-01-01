@@ -10,6 +10,16 @@ rex.bind("ctrl+a>a", "pane.send_key", { key = "ctrl+a" })
 rex.bind("ctrl+a>=", "pane.balance")
 rex.bind("ctrl+a>shift+=", "pane.balance")
 rex.bind("ctrl+a>tab", "pane.focus_next")
+rex.bind("ctrl+a>[", "client.navigate.back")
+rex.bind("ctrl+a>]", "client.navigate.forward")
+rex.bind("ctrl+a>p", "pane.go_to")
+rex.bind("ctrl+a>s", "pane.view_activity")
+rex.bind("ctrl+a>u", "session.undo_close")
+rex.bind("ctrl+a>c", "client.tab.new")
+rex.bind("ctrl+a>n", "session.next")
+rex.bind("ctrl+a>shift+n", "session.previous")
+rex.bind("ctrl+a>m", "client.tab.unread")
+rex.bind("ctrl+a>o", "session.collapse_others")
 rex.bind("shift+enter", function()
   assert(rex.block.call(terminal, "write", { data = "\n" }))
   return true
@@ -112,34 +122,7 @@ local function exec(argv, options)
   return result.stdout
 end
 
-rex.action({
-  name = "repository_picker",
-  title = "Switch Repository",
-  run = function()
-    local items = {}
-    for path in exec({ "ghq", "list", "--full-path" }):gmatch("[^\n]+") do
-      table.insert(items, { id = path, title = path:match("[^/]+$"), subtitle = path, icon = "folder" })
-    end
-    local path = pick("Switch Repository", items)
-    if not path then
-      return
-    end
-
-    -- A stable host/owner/repo label survives changing directories inside the session.
-    local label = path:match("[^/]+/[^/]+/[^/]+$") or path
-    for _, session in ipairs(assert(rex.call("session.list")).sessions) do
-      if session.label == label then
-        rex.client.queue("session.select", { session_id = session.session_id })
-        return
-      end
-    end
-    local layout = rex.layout.block({ flavor = terminal .. ".shell", options = { cwd = path } })
-    local session = assert(rex.call("session.create", { label = label, initial_windows = { { layout = layout } } }))
-    rex.client.queue("session.select", { session_id = session.session_id })
-  end,
-})
-rex.bind("ctrl+a>g", "repository_picker")
-
+require("projects").setup(pick, exec)
 require("selection").setup(pick, exec)
 
 -- Apply locally from the command palette without enabling Remote Control.
@@ -159,5 +142,29 @@ rex.action({
     setting("interface.pane_padding.horizontal", 12)
     setting("interface.pane_padding.vertical", 8)
     setting("interface.toolbar.auto_hide_toolbar", "on_hover")
+  end,
+})
+
+rex.action({
+  name = "apply_dotfiles_workflow",
+  title = "Apply Dotfiles Workflow",
+  run = function()
+    rex.client.queue("client.setting.terminal.keyboard.sequence_hints", { value = true })
+    rex.client.queue("client.setting.interface.undo_close.confirm", { value = "automatic" })
+    rex.client.queue("client.sidebar.activity.by_priority")
+
+    local activity = "client.setting.notifications.activity."
+    rex.client.queue(activity .. "tab_activity", { value = true })
+    rex.client.queue(activity .. "idle_in_activity", { value = false })
+    rex.client.queue(activity .. "system_notifications", { value = true })
+    rex.client.queue(activity .. "sounds", { value = false })
+    for _, status in ipairs({ "working", "blocked", "error", "done" }) do
+      rex.client.queue(activity .. "status_" .. status, {
+        value = true,
+        tabs = true,
+        notifications = status == "blocked" or status == "error",
+        sound = false,
+      })
+    end
   end,
 })

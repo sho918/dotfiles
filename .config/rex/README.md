@@ -7,6 +7,12 @@ Catppuccin Mocha を読み込み、ダーク表示、UDEV Gothic 35NF の 14pt�
 ツールバーのホバー表示を設定する。ペインの余白は左右 12、上下 8。Remote Control は不要。
 透明度とぼかしはこの設定に含めていない。
 
+続けて同じパレットから **Apply Dotfiles Workflow** を実行する。
+キー候補の表示を有効にし、終了確認を Automatic に設定する。
+アクティビティは優先度順に並ぶ。`Cmd+.` で通常のサイドバーに戻れる。
+Settings → Interface では **Vim motions in list search fields** をオンにすると
+検索候補を `Ctrl+J/K` で移動できる。閉じたペインの復元期限は Closing → Time limit で設定する。
+
 Lua の変更は `rex config check` で確認し、`rex config reload` で反映する。
 fish の変更は新しいシェルから有効になる。
 
@@ -22,8 +28,14 @@ fish の変更は新しいシェルから有効になる。
 | `=` / `Shift+=` | どちらも全体の分割を均等化 |
 | `r` | リサイズを開始。続けて `h/j/k/l` で調整し、`Enter` または `Esc` で終了 |
 | `Space` | 一覧から選んだペインと位置を交換 |
+| `[` / `]` | タブやセッションをまたいで移動履歴を戻る / 進む |
+| `c` / `u` | 新しいタブを開く / 直近に閉じたペインを復元 |
+| `p` / `s` | セッション・タブ・ペインを横断検索 / アクティビティを表示 |
+| `m` / `o` | 未読マークを切り替え / 他のセッションを折りたたむ |
 | `w` / `,` | セッションを切り替え / 名前を変更 |
+| `n` / `Shift+N` | 次 / 前のセッションに移動 |
 | `g` | ghq のリポジトリを選んでセッションを開く |
+| `b` / `Shift+B` | 現在のリポジトリの worktree を選択 / ブランチ名を入力して作成 |
 | `Shift+G` / `t` | Lazygit / fish をフローティング表示。同じキーで最小化・再表示 |
 | `Enter` | コピーモードに入る |
 | `f` | 最近の履歴から URL や `.`、`_`、`-` を含む単語を選んでコピー |
@@ -33,12 +45,30 @@ fish の変更は新しいシェルから有効になる。
 `Shift+Enter` は単独で改行を送る。Neovim 内では従来どおり `Ctrl+H/J/K/L` を使う。
 Neovim から Rex の隣のペインに移るときは `Ctrl+A` を先に押す。
 
-## リポジトリの切り替え
+## リポジトリと worktree
 
-`Ctrl+A → g` はパスの末尾3階層（例 `github.com/sho918/dotfiles`）をセッション名として使う。
-同名のセッションがあればそこに戻り、なければリポジトリのルートで作成する。
-セッション名を変更すると、次回の選択時に元の名前で新しく作成する。
+`Ctrl+A → g` でリポジトリを開く。`Ctrl+A → b` では現在のペインの作業ディレクトリを基に、
+同じリポジトリの worktree をブランチ名とパスで選べる。
+`Ctrl+A → Shift+B` は `git ws new <branch> --no-init` を実行し、その worktree を開く。
+リポジトリ固有の初期化コマンドは実行しない。すでに開いているブランチなら既存の worktree に戻る。
 現在のシェルでディレクトリだけを変更するときは fish の `Ctrl+G` を使う。
+
+各 worktree に1つのセッションを割り当てる。初回は従来の名前（例 `github.com/sho918/dotfiles`）
+のセッションを引き継ぎ、以後はパスとセッション ID で照合する。名前を変えても同じセッションに戻れる。
+対応表は `$XDG_STATE_HOME/rex/projects.json`（既定は `~/.local/state/rex/projects.json`）に保存する。
+
+## Codex と Claude Code
+
+Rex の公式 Skill と起動フックを導入し、エージェントによるセッションの自動命名を無効にする。
+
+```sh
+rex skill setup --agent codex --agent claude --session-naming=false
+rex skill status
+```
+
+Rex 内で新しく起動したエージェントから有効になる。
+**Apply Dotfiles Workflow** は、状態を報告するプログラムの作業中・入力待ち・エラー・完了をタブに表示する。
+macOS の通知は入力待ちとエラーだけに絞り、通知音とアイドル状態の表示をオフにする。
 
 ## コマンドのコピー
 
