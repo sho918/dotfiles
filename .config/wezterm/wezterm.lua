@@ -178,12 +178,6 @@ config.keys = {
     key = "Y",
     action = wezterm.action_callback(copy_last_command(true)),
   },
-  -- for Claude Code
-  {
-    key = "Enter",
-    mods = "SHIFT",
-    action = wezterm.action.SendString("\n"),
-  },
   -- Balance panes horizontally (left/right)
   {
     mods = "LEADER",

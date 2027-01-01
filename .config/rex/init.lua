@@ -20,14 +20,25 @@ rex.bind("ctrl+a>n", "session.next")
 rex.bind("ctrl+a>shift+n", "session.previous")
 rex.bind("ctrl+a>m", "client.tab.unread")
 rex.bind("ctrl+a>o", "session.collapse_others")
-rex.bind("shift+enter", function()
-  assert(rex.block.call(terminal, "write", { data = "\n" }))
-  return true
-end)
 
--- Leave Ctrl+H/J/K/L to Neovim.
+local function focus_from_shell(direction)
+  local process = rex.block.call(terminal, "process", {})
+  local foreground = process and process.foreground
+  if not foreground or foreground.name ~= "fish" then
+    return false
+  end
+
+  -- Preserve fish shortcuts when there is no adjacent pane.
+  local view = rex.session.view({})
+  local result = view and rex.session.focus_direction({ direction = direction, wrap = false })
+  return result ~= nil and result.revision ~= view.revision
+end
+
 rex.bind("ctrl+a>r", "client.mode.enter", { name = "resize" })
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+  rex.bind("ctrl+" .. key, function()
+    return focus_from_shell(direction)
+  end)
   rex.bind("ctrl+a>" .. key, "pane.focus", { direction = direction, wrap = false })
   rex.bind("resize/" .. key, "pane.resize", { direction = direction })
 end
@@ -149,6 +160,7 @@ rex.action({
   name = "apply_dotfiles_workflow",
   title = "Apply Dotfiles Workflow",
   run = function()
+    rex.client.queue("client.setting.terminal.keyboard.option", { value = "sends_alt" })
     rex.client.queue("client.setting.terminal.keyboard.sequence_hints", { value = true })
     rex.client.queue("client.setting.interface.undo_close.confirm", { value = "automatic" })
     rex.client.queue("client.sidebar.activity.by_priority")

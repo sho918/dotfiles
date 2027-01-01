@@ -9,6 +9,8 @@ Catppuccin Mocha を読み込み、ダーク表示、UDEV Gothic 35NF の 14pt�
 
 続けて同じパレットから **Apply Dotfiles Workflow** を実行する。
 キー候補の表示を有効にし、終了確認を Automatic に設定する。
+左右の Option キーは Alt として送信する。Neovim では `Option+H/V/I` で
+内蔵ターミナルを下・右・フローティングで開閉できる。
 アクティビティは優先度順に並ぶ。`Cmd+.` で通常のサイドバーに戻れる。
 Settings → Interface では **Vim motions in list search fields** をオンにすると
 検索候補を `Ctrl+J/K` で移動できる。閉じたペインの復元期限は Closing → Time limit で設定する。
@@ -42,8 +44,10 @@ fish の変更は新しいシェルから有効になる。
 | `y` / `Shift+Y` | 直前の出力のみ / 入力と出力をコピー |
 | `a` | 端末に `Ctrl+A` を送信 |
 
-`Shift+Enter` は単独で改行を送る。Neovim 内では従来どおり `Ctrl+H/J/K/L` を使う。
-Neovim から Rex の隣のペインに移るときは `Ctrl+A` を先に押す。
+Neovim のノーマルモードでは `Ctrl+H/J/K/L` でエディタ内の分割を移動し、
+端で同じキーを押すと隣の Rex ペインに移る。反対側には折り返さない。
+fish でも隣にペインがあれば同じキーで移動し、なければ通常の fish の操作になる。
+他のアプリからの移動や Neovim 内の分割を飛ばすときは `Ctrl+A → h/j/k/l` を使う。
 
 ## リポジトリと worktree
 
