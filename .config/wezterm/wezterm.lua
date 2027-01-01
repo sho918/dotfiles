@@ -81,11 +81,13 @@ config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" }
 -- https://wezterm.org/config/lua/config/enable_tab_bar.html
 -- https://wezterm.org/config/lua/config/hide_tab_bar_if_only_one_tab.html
 -- https://wezterm.org/config/lua/config/window_decorations.html
+-- https://wezterm.org/config/lua/config/window_padding.html
 -- https://wezterm.org/config/lua/config/window_background_opacity.html
 -- https://wezterm.org/config/lua/config/macos_window_background_blur.html
 config.enable_tab_bar = true
 config.hide_tab_bar_if_only_one_tab = true
 config.window_decorations = "RESIZE"
+config.window_padding = { left = 0, right = 0, top = 0, bottom = 0 }
 config.window_background_opacity = 0.8
 config.macos_window_background_blur = 5
 
