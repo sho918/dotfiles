@@ -1,4 +1,4 @@
 git:
-  pagers:
-    - pager: git-split-diffs --color | less -RFX
+  diffRenderers:
+    - command: git-split-diffs --color | less -RFX
       colorArg: never
