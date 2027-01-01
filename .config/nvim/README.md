@@ -33,9 +33,9 @@
 
 ## Project sessions
 
-- Use `<leader>ss` to save your open files, tabs, splits and cursor positions. Close temporary windows first. Save edits separately.
+- Use `<leader>ss` to save your open files, tabs, splits and cursor positions. Save edits separately. Hidden buffers from other projects are excluded. Close temporary windows and windows from other projects first. Use `:args` to check for external files and `:argdelete` to remove them from the argument list.
 - Use `<leader>sl` to restore that layout, including from the dashboard. Restoration replaces the current buffers and stops if any buffer has unsaved edits or a terminal is open.
-- Sessions are manual. The first session command loads `mini.sessions`. Each Git worktree has one session across its branches, keyed by the working directory's Git root. Outside Git, the key is the working directory. Only sessions under `stdpath("data")/session` are used.
+- Sessions are manual. The first session command loads `mini.sessions`. Each Git worktree has one session across its branches, keyed by the working directory's Git root. Outside Git, the key is the working directory. Only `project-*.vim` files under `stdpath("data")/session` are loaded. Older sessions remain on disk. Save a new layout once to use the project filter.
 
 ## Neorg
 
@@ -63,7 +63,7 @@ Open the working tree with `<leader>Rr`, pick a branch with `<leader>Rb`, or bro
 - Use `c` to list comments and `C` to copy Markdown and preview it. `q` also exports to the clipboard and closes the tab. Comments and review marks remain available after reopening.
 - Use `:Review clear` to archive comments and clear marks when finished. Check `:Review preview` before sharing an export.
 
-Comments and reviewed marks are stored per Git worktree and branch. `:Review branch feature/a main` uses the selected target (`feature/a`) even while on `main`. Working-tree and commit reviews use the checked-out branch, or the commit hash for a detached HEAD. A remote ref such as `origin/feature/a` has its own store. Previous shared files remain on disk and are not imported.
+Comments and reviewed marks are stored per Git worktree and branch. A review tab stays tied to the worktree shown in CodeDiff, even after `:cd` or `:lcd`. `:Review branch feature/a main` uses the selected target (`feature/a`) even while on `main`. Working-tree and commit reviews use the checked-out branch, or the commit hash for a detached HEAD. A remote ref such as `origin/feature/a` has its own store. Previous shared files remain on disk and are not imported.
 
 `lua/configs/review.lua` adapts the storage API of `review.nvim` 1.14.1. Check branch switching, export and clearing before changing the pinned version.
 

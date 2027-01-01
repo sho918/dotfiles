@@ -2,15 +2,20 @@
 -- archive code, and give both files the same branch-specific basename.
 local M = {}
 
-local function target_branch()
+local function review_target()
   if not vim.t.review_active then
     return
   end
-  local explorer = require("review.hooks").get_explorer(vim.api.nvim_get_current_tabpage())
+  -- A directory change must not redirect notes away from the displayed diff.
+  local tab = vim.api.nvim_get_current_tabpage()
+  local context = require("codediff.ui.lifecycle").get_git_context(tab)
+  local root = context and context.git_root
+  local explorer = require("review.hooks").get_explorer(tab)
   local ref = vim.tbl_get(explorer or {}, "data", "source_revisions", "modified")
-  if ref and ref ~= "WORKING" and ref ~= "HEAD" then
-    return ref
+  if ref == "WORKING" or ref == "HEAD" then
+    ref = nil
   end
+  return root and (vim.uv.fs_realpath(root) or root), ref
 end
 
 local head_files = {}
@@ -37,8 +42,9 @@ function M.setup(opts)
   local branch, basename
 
   local function select_branch()
-    local root = utils.git_root()
-    branch = root and (target_branch() or checkout_branch(root))
+    local root, target = review_target()
+    root = root or utils.git_root()
+    branch = root and (target or checkout_branch(root))
     local path = root and vim.fs.joinpath(directory, "branch-" .. vim.fn.sha256(root .. "\n" .. branch))
     if path == basename then
       return
