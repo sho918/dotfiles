@@ -71,7 +71,7 @@ brew "sketchybar"
 # App - Essential
 cask "karabiner-elements"
 cask "bitwarden"
-cask "raycast"
+cask "tinycast"
 
 # App - Work
 cask "slack"
