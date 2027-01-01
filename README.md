@@ -37,6 +37,7 @@ ln -s (PWD)/.config/fish/fish_plugins ~/.config/fish/
 ln -s (PWD)/.config/fish/conf.d/abbr.fish ~/.config/fish/conf.d/
 ln -s (PWD)/.config/fish/conf.d/git-ws.fish ~/.config/fish/conf.d/
 ln -s (PWD)/.config/fish/conf.d/history-filter.fish ~/.config/fish/conf.d/
+ln -s (PWD)/.config/fish/conf.d/rex.fish ~/.config/fish/conf.d/
 ln -s (PWD)/.config/fish/completions/aws-vault.fish ~/.config/fish/completions/
 ln -s (PWD)/.config/fish/completions/container-use.fish ~/.config/fish/completions/
 ln -s (PWD)/.config/git/config ~/.config/git/
@@ -48,6 +49,7 @@ ln -s (PWD)/.config/cmux/settings.json ~/.config/cmux/
 ln -s (PWD)/.config/tinycast/settings.json ~/.config/tinycast/
 ln -s (PWD)/.config/wezterm/wezterm.lua ~/.config/wezterm/
 ln -s (PWD)/.config/wezterm/balance.lua ~/.config/wezterm/
+ln -s (PWD)/.config/rex ~/.config/
 ln -s (PWD)/.config/navi/config.yaml ~/.config/navi/
 ln -s (PWD)/.config/navi/cheats ~/.config/navi/cheats
 ln -s (PWD)/.config/television ~/.config/
@@ -81,3 +83,5 @@ ln -s (PWD)/.claude/settings.json ~/.claude/
 mkdir -p ~/.codex
 ln -s (PWD)/.codex/config.toml ~/.codex/
 ```
+
+[Rex の初期設定とキーバインド](.config/rex/README.md)

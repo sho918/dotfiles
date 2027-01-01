@@ -81,6 +81,7 @@ cask "discord"
 
 # App - Dev
 cask "wezterm@latest"
+cask "rex-app"
 cask "obsidian"
 cask "zed"
 
