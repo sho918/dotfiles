@@ -1,7 +1,7 @@
 {
   "general": {
     "launcherShortcut": "cmd+space",
-    "showInMenuBar": true,
+    "showInMenuBar": false,
     "automaticallyCheckForUpdates": true,
     "popToRootSeconds": 90,
     "escapeKeyBehavior": "navigateBackOrClose",
@@ -16,7 +16,12 @@
     "interfaceSize": "standard",
     "compactMode": true,
     "widgets": {
-      "cards": [],
+      "cards": [
+        {
+          "id": "agenda",
+          "span": 12
+        }
+      ],
       "hidden": false,
       "hideTitles": false,
       "zones": [
@@ -26,12 +31,7 @@
       ]
     },
     "widgetFlight": null,
-    "compactBarCommands": [
-      "command:clipboard-history",
-      "command:search-emoji",
-      "command:search-files",
-      "command:search-quicklinks"
-    ],
+    "compactBarCommands": [],
     "followCursorAcrossDisplays": true,
     "dragToReposition": false
   },
@@ -66,11 +66,6 @@
         "alias": null,
         "showInLauncher": true
       },
-      "com.github.wez.wezterm": {
-        "shortcut": "option+p",
-        "alias": null,
-        "showInLauncher": true
-      },
       "com.google.Chrome": {
         "shortcut": "option+b",
         "alias": null,
@@ -83,6 +78,11 @@
       },
       "com.openai.codex": {
         "shortcut": "option+[",
+        "alias": null,
+        "showInLauncher": true
+      },
+      "com.superlogical.rex": {
+        "shortcut": "option+p",
         "alias": null,
         "showInLauncher": true
       },
@@ -109,15 +109,171 @@
     }
   },
   "systemSettings": {
-    "enabled": true,
+    "enabled": false,
     "panes": {}
   },
   "systemActions": {
     "enabled": true,
-    "actions": {}
+    "actions": {
+      "lock-screen": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "sleep-displays": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "restart": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "shut-down": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "log-out": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "show-screen-saver": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "play-pause": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "next-track": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "previous-track": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "toggle-mute": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "toggle-microphone-mute": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "volume-up": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "volume-down": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "set-volume": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "volume-0": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "volume-25": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "volume-50": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "volume-75": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "volume-100": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "show-desktop": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "toggle-system-appearance": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "toggle-stage-manager": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "open-trash": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "empty-trash": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "eject-all-disks": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "toggle-hidden-files": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "hide-all-apps-except-frontmost": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "unhide-all-hidden-apps": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "quit-all-apps": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "dismiss-notifications": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "toggle-bluetooth": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      }
+    }
   },
   "commands": {
-    "builtInEnabled": true,
+    "builtInEnabled": false,
     "builtIn": {},
     "enabled": false,
     "showInLauncher": true
@@ -128,7 +284,28 @@
     "opensNewWindow": false,
     "passesSelectedText": false,
     "confirmsBeforeDelete": true,
-    "commands": {}
+    "commands": {
+      "create-quicklink": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "search-quicklinks": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "import-quicklinks": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "export-quicklinks": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      }
+    }
   },
   "appleShortcuts": {
     "enabled": false
@@ -253,17 +430,24 @@
   },
   "clipboard": {
     "enabled": true,
-    "retentionDays": 90,
+    "retentionDays": 7,
     "defaultAction": "paste",
     "disabledApps": [
       "com.apple.keychainaccess",
-      "com.apple.Passwords"
+      "com.apple.Passwords",
+      "com.1password.1password",
+      "com.bitwarden.desktop"
     ],
     "commands": {
       "clipboard-history": {
         "shortcut": "option+c",
         "alias": null,
         "showInLauncher": true
+      },
+      "paste-sequentially": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
       }
     }
   },
@@ -277,15 +461,41 @@
     "showInLauncher": true,
     "launcherLimit": 5,
     "span": "todayAndTomorrow",
-    "joinWindowMinutes": 5,
+    "joinWindowMinutes": 10,
     "autoJoinConfirms": true,
     "autoJoinNamedProvidersOnly": false,
     "meetingBrowser": null,
-    "menuBar": "disabled",
+    "menuBar": "meetingTitle",
     "menuBarUpcomingEvents": "today",
     "menuBarLinkedEventsOnly": true,
     "menuBarHidesWhenEmpty": false,
     "hideCurrentEventAfterMinutes": "never",
-    "commands": {}
+    "commands": {
+      "join-next-meeting": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "my-schedule": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "create-event": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "copy-meeting-link": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "open-in-calendar": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      }
+    }
   }
 }
