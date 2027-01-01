@@ -117,7 +117,12 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | Movement     | Insert `<C-n>`      | Move down                                             |
 | Movement     | Insert `<C-b>`      | Move left                                             |
 | Movement     | Insert `<C-f>`      | Move right                                            |
-| Explorer     | `l` / `Enter` / `h`   | Open a file, expand or collapse a directory            |
+| Explorer     | `<C-h>`             | Focus the tree from the editor immediately to its right |
+| Explorer     | `<C-w>l`            | Return to the editor on the right                     |
+| Explorer     | `/` or `i`          | Focus the search field                                |
+| Explorer     | `Esc` then `/`      | Return to the tree from the search field              |
+| Explorer     | `<C-l>` / `l` / `Enter` | Toggle a directory or open a file in the tree      |
+| Explorer     | `<C-h>` / `h`       | Collapse the current or parent directory in the tree  |
 | Explorer     | `H` / `I`           | Toggle hidden / Git-ignored files                      |
 | Explorer     | `P`                 | Toggle preview                                        |
 | Explorer     | `[g` / `]g`         | Previous / next Git change                             |
@@ -136,10 +141,10 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | Editing      | `gS`                | Toggle split/join arguments (`mini.splitjoin`)        |
 | Editing      | `<leader>a`         | Align without preview (`mini.align`)                  |
 | Editing      | `<leader>A`         | Align with preview (`mini.align`)                     |
-| Window       | `<C-h>`             | Move left window (smart-splits)                       |
+| Window       | `<C-h>`             | Move left (smart-splits) outside the Explorer tree    |
 | Window       | `<C-j>`             | Move down window (smart-splits)                       |
 | Window       | `<C-k>`             | Move up window (smart-splits)                         |
-| Window       | `<C-l>`             | Move right window (smart-splits)                      |
+| Window       | `<C-l>`             | Move right (smart-splits) outside the Explorer tree   |
 | Line Move    | Visual `<C-j>`      | Move selection down                                   |
 | Line Move    | Visual `<C-k>`      | Move selection up                                     |
 | Line Move    | Normal `<M-l>`      | Move current line right (`mini.move`)                 |

@@ -108,7 +108,17 @@ return {
       picker = {
         enabled = true,
         sources = {
-          explorer = { hidden = true },
+          explorer = {
+            hidden = true,
+            win = {
+              list = {
+                keys = {
+                  ["<C-h>"] = "explorer_close",
+                  ["<C-l>"] = "confirm",
+                },
+              },
+            },
+          },
           git_log = { confirm = show_commit },
           git_log_line = { confirm = show_commit },
           git_log_file = { confirm = show_commit },
