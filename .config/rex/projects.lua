@@ -23,7 +23,8 @@ local function save_projects(projects, exec)
   assert(os.rename(tmp, state_file))
 end
 
-local function open_project(path, label, exec)
+local function open_project(path, full_label, exec)
+  local label = full_label:gsub("^github%.com/", "")
   local saved = read_projects()
   local active = {}
   local id
@@ -32,7 +33,7 @@ local function open_project(path, label, exec)
     active[session.session_id] = root
     if root == path then
       id = session.session_id
-    elseif not root and not id and session.label == label then
+    elseif not root and not id and (session.label == label or session.label == full_label) then
       -- Adopt sessions created by the original ghq picker.
       id = session.session_id
     end

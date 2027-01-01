@@ -57,8 +57,10 @@ fish でも隣にペインがあれば同じキーで移動し、なければ通
 リポジトリ固有の初期化コマンドは実行しない。すでに開いているブランチなら既存の worktree に戻る。
 現在のシェルでディレクトリだけを変更するときは fish の `Ctrl+G` を使う。
 
-各 worktree に1つのセッションを割り当てる。初回は従来の名前（例 `github.com/sho918/dotfiles`）
-のセッションを引き継ぎ、以後はパスとセッション ID で照合する。名前を変えても同じセッションに戻れる。
+各 worktree に1つのセッションを割り当てる。GitHub のセッション名は `github.com/` を省き、
+`sho918/dotfiles` のように表示する。追加の worktree では末尾に `@ブランチ名` が付く。
+初回は従来の名前でも既存のセッションを引き継ぎ、以後はパスとセッション ID で照合する。
+名前を変えても同じセッションに戻れる。
 対応表は `$XDG_STATE_HOME/rex/projects.json`（既定は `~/.local/state/rex/projects.json`）に保存する。
 
 ## Codex と Claude Code
