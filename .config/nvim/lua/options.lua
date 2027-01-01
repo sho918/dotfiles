@@ -1,4 +1,8 @@
-require "nvchad.options"
+-- Keep Mason tools available before opening its package manager.
+vim.env.PATH = vim.fn.stdpath "data" .. "/mason/bin:" .. vim.env.PATH
+for _, provider in ipairs { "node", "python3", "perl", "ruby" } do
+  vim.g["loaded_" .. provider .. "_provider"] = 0
+end
 
 local opt = vim.opt
 
@@ -47,6 +51,13 @@ opt.completeopt = { "menu", "menuone", "noselect" }
 opt.inccommand = "split"
 
 -- UI
+opt.laststatus = 3
+opt.ruler = false
+opt.numberwidth = 2
+opt.fillchars:append { eob = " " }
+opt.shortmess:append "sI"
+opt.whichwrap:append "<>[]hl"
+opt.softtabstop = 2
 opt.showmode = false
 opt.cmdheight = 0
 

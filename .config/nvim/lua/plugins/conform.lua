@@ -1,15 +1,14 @@
----@type NvPluginSpec
 return {
   {
     "stevearc/conform.nvim",
-    event = "BufWritePre",
+    cmd = "ConformInfo",
     opts = function()
       -- Project-aware formatter selection.
       -- JS/TS: biome > eslint_d > prettier
       -- Other web files: dprint > prettier
       -- JSON: dprint > biome > prettier
       -- Prettierd runs only when a config is present; prettier is a final fallback.
-      local util = require("conform.util")
+      local util = require "conform.util"
 
       local eslint_files = {
         "eslint.config.js",
@@ -250,12 +249,6 @@ return {
             cwd = util.root_file(prettier_root_files),
             require_cwd = false,
           },
-        },
-
-        format_on_save = {
-          -- These options will be passed to conform.format()
-          timeout_ms = 1000,
-          lsp_fallback = true,
         },
       }
     end,

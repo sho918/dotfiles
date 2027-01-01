@@ -1,8 +1,7 @@
----@type NvPluginSpec
 return {
   {
     "kevinhwang91/nvim-ufo",
-    event = "BufReadPost",
+    event = "User FirstFile",
     dependencies = { "kevinhwang91/promise-async" },
     init = function()
       vim.o.foldcolumn = "0"

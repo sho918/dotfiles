@@ -1,44 +1,37 @@
----@type NvPluginSpec
 return {
-  { import = "nvchad.blink.lazyspec" },
   {
     "saghen/blink.cmp",
+    version = "1.*",
+    event = { "InsertEnter", "CmdlineEnter" },
     dependencies = {
-      { "fang2hou/blink-copilot" },
+      {
+        "L3MON4D3/LuaSnip",
+        dependencies = { "rafamadriz/friendly-snippets" },
+        config = function()
+          require("luasnip").setup { history = true, updateevents = "TextChanged,TextChangedI" }
+          require("luasnip.loaders.from_vscode").lazy_load()
+        end,
+      },
     },
-    opts = function(_, opts)
-      opts = opts or {}
-      opts.sources = opts.sources or {}
-      opts.sources.default = opts.sources.default or {}
-      if not vim.tbl_contains(opts.sources.default, "copilot") then
-        table.insert(opts.sources.default, "copilot")
-      end
-
-      opts.sources.providers = opts.sources.providers or {}
-      opts.sources.providers.copilot = vim.tbl_deep_extend("force", opts.sources.providers.copilot or {}, {
-        name = "Copilot",
-        module = "blink-copilot",
-        score_offset = 100,
-        async = true,
-      })
-
-      opts.cmdline = vim.tbl_deep_extend("force", opts.cmdline or {}, {
+    opts = {
+      sources = { default = { "lsp", "snippets", "buffer", "path" } },
+      snippets = { preset = "luasnip" },
+      keymap = {
+        ["<CR>"] = { "accept", "fallback" },
+        ["<Tab>"] = { "select_and_accept", "fallback" },
+        ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
+      },
+      completion = { documentation = { auto_show = true, auto_show_delay_ms = 200 } },
+      cmdline = {
+        enabled = true,
         keymap = {
           preset = "cmdline",
           ["<Tab>"] = { "show", "accept" },
         },
-        completion = {
-          menu = {
-            auto_show = true,
-          },
-        },
-      })
-
-      opts.fuzzy = vim.tbl_deep_extend("force", opts.fuzzy or {}, {
-        implementation = "lua",
-      })
-
-      return opts
-    end,
+        completion = { menu = { auto_show = true } },
+      },
+      fuzzy = { implementation = "lua" },
+    },
   },
+  { "windwp/nvim-autopairs", event = "InsertEnter", opts = { fast_wrap = {} } },
 }

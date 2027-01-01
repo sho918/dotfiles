@@ -1,4 +1,11 @@
----@type NvPluginSpec
+-- Inspect a commit without checking it out or replacing a working file.
+local function show_commit(picker, item)
+  if item and item.commit then
+    picker:close()
+    vim.cmd.CodeDiff { args = { "history", item.commit .. "^!" } }
+  end
+end
+
 return {
   {
     "folke/snacks.nvim",
@@ -84,8 +91,19 @@ return {
           { section = "startup", padding = 1 },
         },
       },
+      quickfile = { enabled = true },
+      explorer = { enabled = true },
+      indent = { enabled = true },
       git = { enabled = true },
-      picker = { enabled = true },
+      picker = {
+        enabled = true,
+        sources = {
+          explorer = { hidden = true },
+          git_log = { confirm = show_commit },
+          git_log_line = { confirm = show_commit },
+          git_log_file = { confirm = show_commit },
+        },
+      },
       input = { enabled = true },
       notifier = { enabled = true },
     },

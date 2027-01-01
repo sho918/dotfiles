@@ -1,9 +1,21 @@
----@type NvPluginSpec
 return {
   {
     "nvim-mini/mini.nvim",
-    event = "VeryLazy",
+    event = { "BufReadPre", "BufNewFile" },
+    keys = {
+      {
+        "<leader>ft",
+        function()
+          require("snacks").picker.grep {
+            search = [[\b(TODO|FIX(ME|IT)?|BUG|ISSUE|HACK|WARN(ING)?|XXX|TEST|PERF|NOTE|INFO):]],
+            live = false,
+          }
+        end,
+        desc = "Find TODO Comments",
+      },
+    },
     config = function()
+      require("mini.tabline").setup()
       require("mini.align").setup()
       require("mini.cursorword").setup()
       require("mini.move").setup {
@@ -13,7 +25,18 @@ return {
       }
       require("mini.splitjoin").setup()
       require("mini.trailspace").setup()
-      require("mini.extra").setup()
+      local extra = require "mini.extra"
+      extra.setup()
+      local words = extra.gen_highlighter.words
+      require("mini.hipatterns").setup {
+        highlighters = {
+          fixme = words({ "FIX", "FIXME", "BUG", "FIXIT", "ISSUE" }, "MiniHipatternsFixme"),
+          hack = words({ "HACK", "WARN", "WARNING", "XXX" }, "MiniHipatternsHack"),
+          todo = words({ "TODO", "TEST", "PERF" }, "MiniHipatternsTodo"),
+          note = words({ "NOTE", "INFO" }, "MiniHipatternsNote"),
+        },
+      }
+      require("mini.visits").setup()
 
       local function set_zenkaku_hl()
         vim.api.nvim_set_hl(0, "MiniTrailspaceZenkaku", { default = true, link = "MiniTrailspace" })

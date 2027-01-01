@@ -1,4 +1,3 @@
----@type NvPluginSpec
 return {
   {
     "habamax/vim-asciidoctor",

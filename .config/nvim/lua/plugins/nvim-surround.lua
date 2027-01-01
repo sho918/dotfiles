@@ -1,4 +1,3 @@
----@type NvPluginSpec
 return {
   {
     "kylechui/nvim-surround",

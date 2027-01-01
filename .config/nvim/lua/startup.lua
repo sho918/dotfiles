@@ -14,6 +14,10 @@ end
 
 -- Treat `nvim <dir>` like an empty startup while still honoring the target cwd.
 function M.prepare_dashboard_dir_start()
+  if vim.fn.argc(-1) == 0 and M.is_neorg_notes_root(vim.fn.getcwd()) then
+    vim.cmd.edit "index.norg"
+    return
+  end
   if vim.fn.argc(-1) ~= 1 then
     return
   end
@@ -27,7 +31,6 @@ function M.prepare_dashboard_dir_start()
   if M.is_neorg_notes_root(dir) then
     local index = vim.fs.joinpath(dir, "index.norg")
     vim.cmd("args " .. vim.fn.fnameescape(index))
-    vim.cmd.edit(vim.fn.fnameescape(index))
     return
   end
 

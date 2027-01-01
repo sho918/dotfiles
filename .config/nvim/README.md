@@ -3,14 +3,22 @@
 ## Overview
 
 - Leader: `<Space>`
-- Plugin manager: `lazy.nvim`
+- Standalone Neovim 0.12+ config. `lazy.nvim` loads the specs in `lua/plugins/` directly.
+- Verified on Neovim 0.13.0. Homebrew supplies `neovim` and `tree-sitter-cli`.
 - Lazy.nvim rocks support is enabled for Neorg dependencies.
 - Tree-sitter: `nvim-treesitter` main branch for Neovim 0.12+, with the `tree-sitter` CLI managed by `Brewfile`.
 - `:TSInstallAll` installs every parser listed in `lua/plugins/nvim-treesitter.lua`.
-- Tabline: theme toggle button is disabled
-- Bare `nvim` and `nvim .` start with `snacks.dashboard` instead of NvChad `nvdash`
+- Tokyo Night (night), lualine and mini.tabline provide the theme, status line and buffer list.
+- Bare `nvim` and `nvim .` start with `snacks.dashboard`
 - `cd ~/neorg && nvim` and `nvim ~/neorg` open `~/neorg/index.norg`
-- Oil shows dotfiles by default; use `g.` inside Oil to toggle hidden entries
+- `<leader>e` toggles the [Snacks Explorer](https://github.com/folke/snacks.nvim/blob/main/docs/explorer.md) sidebar. `<leader>E` reveals the current file.
+
+## Startup performance
+
+- The tree opens on demand. `:edit path/to/directory` also opens it.
+- `snacks.quickfile` draws a directly opened file early. `lua/autocmds.lua` schedules `User FirstFile` once when a regular file opens. Git signs, review notes, folding, context, breadcrumbs and the status line can then load without blocking the dashboard.
+- Neorg loads on `.norg` files or `:Neorg`. Completion loads on entering Insert mode or the command line.
+- Use `nvim --startuptime /tmp/nvim-startup.log` to inspect the first redraw. Compare bare startup, directory startup and direct file opens separately. `:Lazy profile` shows plugin load times.
 
 ## Startup Dashboard
 
@@ -37,7 +45,43 @@
   - `:Neorg journal toc update` updates the journal table of contents.
 - In `.norg` files, `<C-Space>` cycles TODO states.
 
+## Reading and reviewing code
+
+### Local review
+
+Open the working tree with `<leader>Rr`, pick a branch with `<leader>Rb`, or browse commits with `<leader>Rc`. For a specific range, use `:Review commits origin/main..HEAD`. The review opens in a separate tab with read-only diff panes.
+
+- Press `i` to comment on a line or selection and `F` for a whole file. In the popup, `Tab` changes the comment type and `Ctrl-S` saves the comment locally.
+- Press `r` to mark a file or commit reviewed and advance. `Tab` and `Shift-Tab` skip reviewed entries. `[c` and `]c` cross file boundaries, and `gc` folds unchanged lines.
+- Use `c` to list comments and `C` to copy Markdown and preview it. `q` also exports to the clipboard and closes the tab. Comments and review marks remain available after reopening.
+- Use `:Review clear` to archive comments and clear marks when finished. Branches in the same checkout share the comment store. Check `:Review preview` before sharing an export.
+
+These notes stay in Neovim's data directory. They do not sync with Crit or GitHub.
+
+### GitHub pull requests
+
+Use `<leader>gP` to pick a PR with Snacks, or run `:Critique open https://github.com/OWNER/REPO/pull/123`. Critique uses the authenticated `gh` CLI, opens a cached worktree and changes Neovim's working directory to it. Use `:CodeDiff pr 123` for a quick diff without switching directories.
+
+- Use `<leader>Pf` for the file list, `<leader>Pt` for open threads and `<leader>Ps` to toggle changes since your last review.
+- `<leader>Pv` changes the file's Viewed status on GitHub. Use `<leader>gr` on a line or selection to comment. Saving an inline draft with `:w` sends it to your pending GitHub review. Use `:Critique submit` to publish the review.
+- In a changed PR file, `:w` previews edits as suggestions. Confirm only when you want to send them. Use `:Critique link` for a permalink to the displayed PR revision.
+
+### Reading shortcuts
+
+| Keys | Action |
+| --- | --- |
+| `<leader>;` | Pick a component in the Dropbar breadcrumb |
+| `gai` / `gao` | Browse incoming / outgoing calls when supported by the LSP server |
+| `<leader>mn` / `<leader>md` | Add or edit / delete a branch-local Haunt bookmark |
+| `<leader>mm` / `<leader>mt` | Search bookmarks / toggle the annotation at the cursor |
+| `[H` / `]H` | Jump to the previous / next bookmark |
+| `<leader>fv` | Pick a visited file in the current directory's visit history |
+| `<leader>m+` / `<leader>m-` / `<leader>ml` | Add / remove a file label or browse by label |
+| `<leader>Rn` / `<leader>Rl` / `<leader>Re` | Add a local review note, list comments or export Markdown |
+
 ## Formatting
+
+Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert mode and switching applications leave edits in memory. Saving does not run a formatter. Use `<leader>fm` in Normal or Visual mode to format on demand.
 
 - Formatter selection is project-aware (see `lua/plugins/conform.lua`).
 - JS/TS: Biome > oxfmt > oxlint > ESLint > Prettier (first available).
@@ -57,16 +101,16 @@
 | ------------ | ------------------- | ----------------------------------------------------- |
 | Basic        | `;`                 | Command line                                          |
 | Basic        | `<Esc>`             | Clear multicursor/search highlight                    |
-| Completion   | Insert `<Tab>`      | Confirm selected completion                           |
+| Completion   | Insert `<Tab>`      | Accept selected or first completion                   |
 | Movement     | Insert `<C-p>`      | Move up                                               |
 | Movement     | Insert `<C-n>`      | Move down                                             |
 | Movement     | Insert `<C-b>`      | Move left                                             |
 | Movement     | Insert `<C-f>`      | Move right                                            |
-| Oil          | Normal `<C-n>`      | Oil: Move down                                        |
-| Oil          | Normal `<C-p>`      | Oil: Move up                                          |
-| Oil          | Normal `g.`         | Oil: Toggle hidden files                              |
+| Explorer     | `l` / `Enter` / `h`   | Open a file, expand or collapse a directory            |
+| Explorer     | `H` / `I`           | Toggle hidden / Git-ignored files                      |
+| Explorer     | `P`                 | Toggle preview                                        |
+| Explorer     | `[g` / `]g`         | Previous / next Git change                             |
 | Save/Quit    | `<leader>ww`        | Save                                                  |
-| Save/Quit    | `<leader>q`         | Close buffer                                          |
 | Buffer       | `<leader>bb`        | New buffer                                            |
 | Buffer       | `<leader>bn`        | Next buffer                                           |
 | Buffer       | `<leader>bp`        | Previous buffer                                       |
@@ -104,10 +148,15 @@
 | Git          | `<leader>gH`        | Branch history                         |
 | Git          | `<leader>gm`        | CodeDiff main                          |
 | Git          | `<leader>gM`        | CodeDiff master                        |
-| Git          | `<leader>gr`        | PR review menu                         |
-| Git          | Visual `<leader>gr` | PR suggest change                      |
+| Git          | `<leader>gP`        | Pick a GitHub PR to review             |
+| Git          | `<leader>gr`        | Comment on a PR line or selection      |
+| Git          | `<leader>gL`        | Git history for the current line       |
+| Git          | Visual `<leader>gh` | Git history for selected lines         |
+| Git          | `<leader>gy`        | Copy permalink to line or selection    |
 | Git          | `<leader>gq`        | CodeDiff close (diff view only)         |
-| Git          | `<leader>gt`        | CodeDiff file panel (explorer only)     |
+| Git          | `<leader>gt`        | Git status or CodeDiff panel in explorer |
+| Git          | `<leader>cm`        | Git commits                            |
+| Terminal     | `<leader>pt`        | Pick a hidden terminal                 |
 | Git          | `<leader>gp`        | Preview hunk                           |
 | Git          | `<leader>hr`        | Reset hunk                             |
 | Git          | `<leader>hs`        | Stage hunk                             |
@@ -128,18 +177,19 @@
 | Search       | `<leader>fz`        | Grep buffers                           |
 | Search       | `<leader>ma`        | Marks                                  |
 | Search       | `<leader>fa`        | Find all (hidden, ignored)             |
-| Oil          | `<leader>e`         | Oil float toggle (hidden shown by default) |
+| Explorer     | `<leader>e`         | Toggle tree (dotfiles visible by default) |
+| Explorer     | `<leader>E`         | Reveal current file                    |
+| Search       | `<leader>ft`        | Search project TODO markers            |
 | Flash        | `s`                 | Flash jump                             |
 | Flash        | `S`                 | Flash treesitter                       |
 | Flash        | `r`                 | Flash remote                           |
 | Flash        | `R`                 | Flash treesitter search                |
 | Flash        | `:<C-s>`            | Flash search toggle                    |
-| Lasterisk    | `*`                 | Search word (no jump)                  |
-| Lasterisk    | `g*`                | Search word (partial)                  |
-| Lasterisk    | Visual `g*`         | Search selection (partial)             |
+| Search       | `*`                 | Search word (no jump)                  |
+| Search       | `g*`                | Search partial word without jumping    |
+| Search       | Visual `g*`         | Search selection without jumping       |
 | Folds        | `zR`                | Open all folds (UFO)                   |
 | Folds        | `zM`                | Close all folds (UFO)                  |
-| Precognition | `<leader>up`        | Toggle Precognition                    |
 | Trouble      | `<leader>xx`        | Diagnostics                            |
 | Trouble      | `<leader>xX`        | Buffer diagnostics                     |
 | Trouble      | `<leader>cs`        | Symbols                                |
@@ -177,7 +227,7 @@
 | Substitute   | `grr`               | Replace line                           |
 | Substitute   | Visual `gr`         | Replace selection                      |
 
-### NvChad defaults (active in this config)
+### Built-in and UI mappings
 
 | Category  | Keys         | Description                  |
 | --------- | ------------ | ---------------------------- |
@@ -186,8 +236,7 @@
 | Basic     | `<C-c>`      | Copy all                     |
 | Display   | `<leader>n`  | Toggle line numbers          |
 | Display   | `<leader>rn` | Toggle relative numbers      |
-| UI        | `<leader>ch` | Cheatsheet                   |
-| LSP       | `<leader>fm` | Format                       |
+| UI        | `<leader>ch` | Search keymaps               |
 | LSP       | `<leader>ds` | Diagnostic loclist           |
 | Comment   | `<leader>/`  | Toggle comment               |
 | Terminal  | `<leader>h`  | New terminal (horizontal)    |
@@ -199,29 +248,37 @@
 | WhichKey  | `<leader>wK` | WhichKey list                |
 | WhichKey  | `<leader>wk` | WhichKey query               |
 | Theme     | `<leader>th` | Theme picker                 |
-| Tabufline | `<leader>b`  | Disabled (used as buffer prefix) |
-| Tabufline | `<tab>`      | Next buffer                  |
-| Tabufline | `<S-tab>`    | Previous buffer              |
-| Tabufline | `<leader>x`  | Close buffer                 |
+| Buffers   | `<tab>`      | Next buffer                  |
+| Buffers   | `<S-tab>`    | Previous buffer              |
+| Buffers   | `<leader>x`  | Close buffer                 |
 
 ## Plugins
 
 **Base**
 
-- `NvChad/NvChad`
 - `folke/lazy.nvim`
+- `folke/tokyonight.nvim`, `nvim-lualine/lualine.nvim`, `nvim-tree/nvim-web-devicons`
+- `folke/which-key.nvim`
 
-**Completion/AI**
+**Completion**
 
-- `saghen/blink.cmp`, `fang2hou/blink-copilot`
-- `zbirenbaum/copilot.lua`
+- `saghen/blink.cmp` (1.x) with LSP, LuaSnip, buffer and path sources.
+- In Insert mode, `<Tab>` accepts the selected item or the first suggestion. With no suggestions it keeps the usual indentation behavior.
+- In the command line, the menu opens automatically and `<Tab>` shows or accepts a suggestion.
 
 **LSP/Format/Lint**
 
-- `neovim/nvim-lspconfig`
-- `ray-x/lsp_signature.nvim`
+- `neovim/nvim-lspconfig` and `mason-org/mason.nvim`
 - `stevearc/conform.nvim`
 - `mfussenegger/nvim-lint`
+
+Install the language servers enabled in `lua/plugins/nvim-lspconfig.lua` on a new machine with
+
+```vim
+:MasonInstall lua-language-server pyright vtsls eslint-lsp json-lsp html-lsp css-lsp
+```
+
+ESLint also needs a project-local ESLint installation and configuration. Use `:checkhealth vim.lsp` in a source buffer to check which servers are attached.
 
 **Python/Venv**
 
@@ -230,15 +287,15 @@
 
 **Search/File**
 
-- `folke/snacks.nvim`
-- `stevearc/oil.nvim`
+- `folke/snacks.nvim` (including Explorer, grep, terminal, indent guides and dashboard)
 
 **Git**
 
 - `lewis6991/gitsigns.nvim`
 - `esmuellert/codediff.nvim`
 - `Yu-Leo/blame-column.nvim`
-- `otavioschwanck/github-pr-reviewer.nvim`
+- `georgeguimaraes/review.nvim`
+- `BSchrift/critique.nvim`
 
 **UI/Editing**
 
@@ -247,16 +304,15 @@
 - `folke/trouble.nvim`
 - `folke/flash.nvim`
 - `jake-stewart/multicursor.nvim`
-- `rapan931/lasterisk.nvim`
-- `nvim-mini/mini.nvim` (`mini.align`, `mini.cursorword`, `mini.extra`, `mini.move`, `mini.splitjoin`, `mini.trailspace`)
+- `nvim-mini/mini.nvim` (`mini.align`, `mini.cursorword`, `mini.extra`, `mini.hipatterns`, `mini.tabline`, `mini.move`, `mini.splitjoin`, `mini.trailspace`, `mini.visits`)
 - `kevinhwang91/nvim-bqf`
 - `kevinhwang91/nvim-ufo`, `kevinhwang91/promise-async`
-- `tris203/precognition.nvim`
 - `gbprod/substitute.nvim`
 - `kylechui/nvim-surround`
 - `smjonas/inc-rename.nvim`
 - `WilliamHsieh/overlook.nvim`
-- `b0o/incline.nvim`
+- `Bekaboo/dropbar.nvim`
+- `TheNoeTrevino/haunt.nvim`
 - [`modes.nvim`](https://git.sr.ht/~mellow/modes.nvim) (SourceHut)
 - `TaDaa/vimade`
 - `keaising/im-select.nvim`
@@ -267,25 +323,22 @@
 - `JoosepAlviste/nvim-ts-context-commentstring`
 - `windwp/nvim-ts-autotag`
 - `nvim-treesitter/nvim-treesitter-context`
-- `folke/todo-comments.nvim`
-
-**Disabled**
-
-- `nvim-tree/nvim-tree.lua`
-- `nvim-telescope/telescope.nvim`
 
 ## Mini Module Scope
 
-- Enabled: `mini.align`, `mini.cursorword`, `mini.extra`, `mini.move`, `mini.splitjoin`, `mini.trailspace`
-- `mini.move` keeps default mappings except Normal `<M-h>`, which stays bound to NvChad's horizontal terminal toggle.
+- Enabled: `mini.align`, `mini.cursorword`, `mini.extra`, `mini.hipatterns`, `mini.tabline`, `mini.move`, `mini.splitjoin`, `mini.trailspace`, `mini.visits`
+- `mini.move` keeps default mappings except Normal `<M-h>`, which stays bound to the horizontal terminal toggle.
 - Trailing full-width spaces (`U+3000`) are also highlighted.
 
 ## Plugin integrations
 
-- Snacks provides notifications and lazygit integration; Noice keeps message routing and command-line UI.
+- `mini.hipatterns` highlights task markers. `<leader>ft` uses Snacks grep to find markers such as `TODO:` and `FIXME:` across the project.
+- Selecting a commit in a Snacks Git history picker opens CodeDiff history without changing the working tree.
+- Snacks provides notifications, pickers and lazygit integration. Noice handles message routing, the command line, hover and automatic signature help.
+- Neovim handles `*` and `g*` without moving the cursor to the next match. Use `n` and `N` to navigate matches.
+- The built-in `[d` and `]d` mappings accept a count and show diagnostic details after each jump.
 - CodeDiff v4 replaces Diffview. Existing Git prefixes stay the same; `<leader>gq` closes a CodeDiff view and `<leader>gt` toggles the file panel in its explorer view.
 - CodeDiff downloads its native diff library on first use.
 - `nvim-surround` v4 keeps the core `ys`, `ds`, and `cs` operations.
 - `modes.nvim` loads automatically from SourceHut and derives mode colors from the active theme; the previous `setup()` options are no longer used.
 - Smart-splits v3 enables its WezTerm backend only when both `WEZTERM_PANE` and `SMART_SPLITS_WEZTERM` are available. Existing panes without the handshake and other terminals use Neovim-only window movement without a backend warning. `.config/wezterm/wezterm.lua` loads the matching GUI plugin and blocks pane navigation while zoomed. Start a new WezTerm window after reloading its config to enable cross-pane navigation.
-- Blink stays on the NvChad-provided `1.*` version constraint; Copilot completion remains enabled.

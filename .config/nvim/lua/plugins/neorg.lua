@@ -1,8 +1,8 @@
----@type NvPluginSpec
 return {
   {
     "nvim-neorg/neorg",
-    lazy = false,
+    ft = "norg",
+    cmd = "Neorg",
     version = "*",
     dependencies = {
       "nvim-neorg/lua-utils.nvim",

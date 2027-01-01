@@ -1,6 +1,3 @@
--- https://github.com/NvChad/NvChad/blob/v2.5/lua/nvchad/mappings.lua
-require "nvchad.mappings"
-
 local map = vim.keymap.set
 
 -- Helpers
@@ -86,39 +83,38 @@ local function close_other_buffers()
 end
 
 -- Basics
+map("n", "<C-s>", "<cmd>write<cr>", { desc = "Save" })
+map("n", "<C-c>", "<cmd>%y+<cr>", { desc = "Copy File" })
+map("n", "<leader>n", "<cmd>setlocal number!<cr>", { desc = "Toggle Line Numbers" })
+map("n", "<leader>rn", "<cmd>setlocal relativenumber!<cr>", { desc = "Toggle Relative Numbers" })
+map("n", "<leader>ch", module_call("snacks", "picker.keymaps"), { desc = "Find Keymaps" })
+map("n", "<leader>th", module_call("snacks", "picker.colorschemes"), { desc = "Pick Colorscheme" })
+map("n", "<leader>wK", "<cmd>WhichKey<cr>", { desc = "Show Keymaps" })
+map("n", "<leader>wk", ":WhichKey ", { desc = "Query Keymaps" })
+map("n", "<leader>/", "gcc", { remap = true, desc = "Toggle Comment" })
+map("x", "<leader>/", "gc", { remap = true, desc = "Toggle Comment" })
+map("n", "<leader>ds", vim.diagnostic.setloclist, { desc = "Diagnostic Location List" })
 map("n", ";", ":", { desc = "CMD enter command mode" })
 
 -- Insert mode cursor moves
+map("i", "<C-e>", "<End>", { desc = "Move to end of line" })
+map("i", "<C-h>", "<Left>", { desc = "Move cursor left" })
+map("i", "<C-l>", "<Right>", { desc = "Move cursor right" })
+map("i", "<C-j>", "<Down>", { desc = "Move cursor down" })
+map("i", "<C-k>", "<Up>", { desc = "Move cursor up" })
 map("i", "<C-p>", "<Up>", { desc = "Move cursor up" })
 map("i", "<C-n>", "<Down>", { desc = "Move cursor down" })
 map("i", "<C-b>", "<Left>", { desc = "Move cursor left" })
 map("i", "<C-f>", "<Right>", { desc = "Move cursor right" })
 
--- Completion: keep keymap definitions in this file
-local blink_tab_group = vim.api.nvim_create_augroup("BlinkTabConfirm", { clear = true })
-vim.api.nvim_create_autocmd("InsertEnter", {
-  group = blink_tab_group,
-  callback = function(args)
-    vim.schedule(function()
-      if not vim.api.nvim_buf_is_valid(args.buf) then
-        return
-      end
-      vim.keymap.set("i", "<Tab>", function()
-        local ok, cmp = pcall(require, "blink.cmp")
-        if ok and cmp.select_and_accept() then
-          return ""
-        end
-        return "<Tab>"
-      end, { buffer = args.buf, expr = true, silent = true, desc = "Completion: Tab accept or tab" })
-    end)
-  end,
-})
-
 -- Save
 map("n", "<leader>ww", "<cmd>w<cr>", { desc = "Save" })
+map({ "n", "x" }, "<leader>fm", module_call("conform", "format", { lsp_format = "fallback" }), { desc = "Format" })
 
 -- Buffers
-pcall(vim.keymap.del, "n", "<leader>b")
+map("n", "<Tab>", "<cmd>bnext<cr>", { desc = "Next Buffer" })
+map("n", "<S-Tab>", "<cmd>bprevious<cr>", { desc = "Previous Buffer" })
+map("n", "<leader>x", module_call("snacks", "bufdelete.delete"), { desc = "Close Buffer" })
 map("n", "<leader>bb", "<cmd>enew<cr>", { desc = "Buffer: New" })
 map("n", "<leader>bn", "<cmd>bnext<cr>", { desc = "Buffer: Next" })
 map("n", "<leader>bp", "<cmd>bprevious<cr>", { desc = "Buffer: Prev" })
@@ -148,12 +144,22 @@ map("n", "<leader>gf", module_call("snacks", "lazygit.log_file"), { desc = "Lazy
 map("n", "<leader>gd", "<cmd>CodeDiff<cr>", { desc = "Git Diff (Working Tree)" })
 map("n", "<leader>gD", "<cmd>CodeDiff HEAD~1<cr>", { desc = "Git Diff (Prev Commit)" })
 map("n", "<leader>gh", "<cmd>CodeDiff history %<cr>", { desc = "Git File History" })
+map("x", "<leader>gh", ":CodeDiff history<cr>", { desc = "Git History of Selection" })
+map("n", "<leader>gL", module_call("snacks", "picker.git_log_line"), { desc = "Git Line History" })
+map({ "n", "x" }, "<leader>gy", function()
+  require("snacks").gitbrowse {
+    what = "permalink",
+    notify = false,
+    open = function(url)
+      vim.fn.setreg("+", url)
+      vim.notify "Copied permalink"
+    end,
+  }
+end, { desc = "Copy Git Permalink" })
 map("n", "<leader>gH", "<cmd>CodeDiff history<cr>", { desc = "Git Branch History" })
 map("n", "<leader>gs", "<cmd>CodeDiff --staged<cr>", { desc = "Git Diff (Staged)" })
 map("n", "<leader>gm", "<cmd>CodeDiff main...HEAD<cr>", { desc = "Git Diff (main)" })
 map("n", "<leader>gM", "<cmd>CodeDiff master...HEAD<cr>", { desc = "Git Diff (master)" })
-map("n", "<leader>gr", "<cmd>PR<cr>", { desc = "PR Review Menu" })
-map("v", "<leader>gr", ":<C-u>'<,'>PRSuggestChange<CR>", { desc = "PR Suggest Change" })
 map("n", "<leader>gp", module_call("gitsigns", "preview_hunk"), { desc = "Git: Preview Hunk" })
 map("n", "<leader>gb", module_call("snacks", "git.blame_line"), { desc = "Git: Blame Line" })
 map("n", "<leader>ga", "<cmd>BlameColumnToggle<cr>", { desc = "Git: Blame Column" })
@@ -164,18 +170,31 @@ map("n", "]c", function()
   if vim.wo.diff then
     return "]c"
   end
-  require("gitsigns").next_hunk()
+  require("gitsigns").nav_hunk "next"
   return "<Ignore>"
 end, { desc = "Git: Next Hunk", expr = true })
 map("n", "[c", function()
   if vim.wo.diff then
     return "[c"
   end
-  require("gitsigns").prev_hunk()
+  require("gitsigns").nav_hunk "prev"
   return "<Ignore>"
 end, { desc = "Git: Prev Hunk", expr = true })
 
 -- Snacks picker
+map("n", "<leader>cm", module_call("snacks", "picker.git_log"), { desc = "Git Commits" })
+map("n", "<leader>gt", module_call("snacks", "picker.git_status"), { desc = "Git Status" })
+map("n", "<leader>pt", function()
+  require("snacks").picker.buffers {
+    title = "Hidden Terminals",
+    hidden = true,
+    filter = {
+      filter = function(item)
+        return item.buftype == "terminal" and item.info.hidden == 1
+      end,
+    },
+  }
+end, { desc = "Hidden Terminals" })
 map("n", "<leader><leader>", module_call("snacks", "picker.smart", { hidden = true }), { desc = "Smart Find Files" })
 map("n", "<leader>ff", module_call("snacks", "picker.files", { hidden = true }), { desc = "Find Files" })
 map("n", "<leader>fg", module_call("snacks", "picker.git_files"), { desc = "Find Git Files" })
@@ -194,21 +213,20 @@ map(
   { desc = "Find All Files" }
 )
 
--- Oil
-map("n", "<leader>e", function()
-  for _, win in ipairs(vim.api.nvim_list_wins()) do
-    if vim.w[win].is_oil_win then
-      vim.api.nvim_win_close(win, true)
-      return
-    end
-  end
-  local ok, oil = pcall(require, "oil")
-  if ok then
-    oil.open_float()
-  else
-    vim.cmd "Oil --float"
-  end
-end, { desc = "Oil (Float)" })
+-- File tree
+map("n", "<leader>e", module_call("snacks", "explorer.open"), { desc = "Toggle File Tree" })
+map("n", "<leader>E", module_call("snacks", "explorer.reveal"), { desc = "Reveal Current File" })
+
+-- Terminals
+map("t", "<C-x>", "<C-\\><C-n>", { desc = "Leave Terminal Mode" })
+map("n", "<leader>h", "<cmd>split | terminal<cr>i", { desc = "New Horizontal Terminal" })
+map("n", "<leader>v", "<cmd>vsplit | terminal<cr>i", { desc = "New Vertical Terminal" })
+for id, terminal in ipairs { { "<A-h>", "bottom" }, { "<A-v>", "right" }, { "<A-i>", "float" } } do
+  local key, position = unpack(terminal)
+  map({ "n", "t" }, key, function()
+    require("snacks").terminal.toggle(nil, { count = id, win = { position = position } })
+  end, { desc = "Toggle Terminal (" .. position .. ")" })
+end
 
 -- Flash
 map({ "n", "x", "o" }, "s", module_call("flash", "jump"), { desc = "Flash" })
@@ -221,24 +239,81 @@ map("c", "<C-s>", module_call("flash", "toggle"), { desc = "Toggle Flash Search"
 map("n", "<C-g>", multicursor_call("matchAddCursor", 1), { desc = "MultiCursor: Add next match" })
 map("x", "<C-g>", multicursor_call("matchAddCursor", 1), { desc = "MultiCursor: Add next match (visual)" })
 map("n", "<Esc>", function()
-  local ok, mc = pcall(require, "multicursor-nvim")
-  if ok and mc.hasCursors() then
+  local mc = package.loaded["multicursor-nvim"]
+  if mc and mc.hasCursors() then
     mc.clearCursors()
   end
   vim.cmd "nohlsearch"
 end, { desc = "Esc: Clear multicursor/search highlight" })
 
--- Lasterisk
-map("n", "*", module_call("lasterisk", "search"), { desc = "Search word (Lasterisk)" })
-map("n", "g*", module_call("lasterisk", "search", { is_whole = false }), { desc = "Search word (partial)" })
-map("x", "g*", module_call("lasterisk", "search", { is_whole = false }), { desc = "Search selection (partial)" })
+-- Set the search pattern without jumping to the next match.
+local function search_literal(text, whole_word)
+  if text == "" then
+    return
+  end
+  local pattern = vim.fn.escape(text, [[\/]]):gsub("\n", [[\n]])
+  if whole_word and vim.fn.match(text, [[\k]]) >= 0 then
+    pattern = [[\<]] .. pattern .. [[\>]]
+  end
+  pattern = [[\V]] .. pattern
+  vim.fn.setreg("/", pattern)
+  vim.fn.histadd("/", pattern)
+  vim.v.hlsearch = 1
+end
+
+map("n", "*", function()
+  search_literal(vim.fn.expand "<cword>", true)
+end, { desc = "Search whole word" })
+map("n", "g*", function()
+  search_literal(vim.fn.expand "<cword>")
+end, { desc = "Search word (partial)" })
+map("x", "g*", function()
+  local lines = vim.fn.getregion(vim.fn.getpos "v", vim.fn.getpos ".", { type = vim.fn.mode() })
+  search_literal(table.concat(lines, "\n"))
+  return "<Esc>"
+end, { expr = true, desc = "Search selection (partial)" })
 
 -- Folds
 map("n", "zR", module_call("ufo", "openAllFolds"), { desc = "Open all folds (UFO)" })
 map("n", "zM", module_call("ufo", "closeAllFolds"), { desc = "Close all folds (UFO)" })
 
--- Precognition
-map("n", "<leader>up", module_call("precognition", "toggle"), { desc = "Toggle Precognition" })
+-- Local review
+map("n", "<leader>Rr", "<cmd>Review<cr>", { desc = "Review Working Tree" })
+map("n", "<leader>Rb", "<cmd>Review branch<cr>", { desc = "Review Branch" })
+map("n", "<leader>Rc", "<cmd>Review commits<cr>", { desc = "Review Commits" })
+map({ "n", "x" }, "<leader>Rn", ":Review note<cr>", { desc = "Review Note" })
+map("n", "<leader>Rl", "<cmd>Review list<cr>", { desc = "List Review Comments" })
+map("n", "<leader>Re", "<cmd>Review export<cr>", { desc = "Copy Review as Markdown" })
+
+-- GitHub reviews
+map("n", "<leader>gP", function()
+  require("snacks").picker.gh_pr {
+    confirm = function(picker, item)
+      if item and item.url then
+        picker:close()
+        vim.cmd.Critique { args = { "open", item.url } }
+      end
+    end,
+  }
+end, { desc = "Open GitHub PR in Critique" })
+map({ "n", "x" }, "<leader>gr", ":Critique comment<cr>", { desc = "PR Review Comment" })
+map("n", "<leader>Pf", "<cmd>Critique files<cr>", { desc = "PR Files" })
+map("n", "<leader>Pt", "<cmd>Critique threads<cr>", { desc = "Open PR Threads" })
+map("n", "<leader>Ps", "<cmd>Critique since<cr>", { desc = "Changes Since Last Review" })
+map("n", "<leader>Pv", "<cmd>Critique viewed<cr>", { desc = "Toggle Viewed on GitHub" })
+
+-- Reading and navigation
+map("n", "<leader>;", module_call("dropbar.api", "pick"), { desc = "Pick Breadcrumb" })
+map("n", "<leader>mn", "<cmd>HauntAnnotate<cr>", { desc = "Add or Edit Bookmark" })
+map("n", "<leader>md", "<cmd>HauntDelete<cr>", { desc = "Delete Bookmark" })
+map("n", "<leader>mm", "<cmd>HauntList<cr>", { desc = "Find Bookmarks" })
+map("n", "<leader>mt", "<cmd>HauntToggle<cr>", { desc = "Toggle Bookmark Annotation" })
+map("n", "[H", "<cmd>HauntPrev<cr>", { desc = "Previous Bookmark" })
+map("n", "]H", "<cmd>HauntNext<cr>", { desc = "Next Bookmark" })
+map("n", "<leader>fv", module_call("mini.visits", "select_path"), { desc = "Visited Files" })
+map("n", "<leader>m+", module_call("mini.visits", "add_label"), { desc = "Add File Label" })
+map("n", "<leader>m-", module_call("mini.visits", "remove_label"), { desc = "Remove File Label" })
+map("n", "<leader>ml", module_call("mini.visits", "select_label", ""), { desc = "Find Files by Label" })
 
 -- Trouble
 map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Diagnostics (Trouble)" })
@@ -254,24 +329,34 @@ map("n", "<leader>xL", "<cmd>Trouble loclist toggle<cr>", { desc = "Location Lis
 map("n", "<leader>xQ", "<cmd>Trouble qflist toggle<cr>", { desc = "Quickfix List (Trouble)" })
 
 -- LSP
+map("n", "gai", module_call("snacks", "picker.lsp_incoming_calls"), { desc = "Incoming Calls" })
+map("n", "gao", module_call("snacks", "picker.lsp_outgoing_calls"), { desc = "Outgoing Calls" })
 map("n", "gd", module_call("snacks", "picker.lsp_definitions"), { desc = "LSP Definitions" })
 map("n", "gD", module_call("snacks", "picker.lsp_declarations"), { desc = "LSP Declarations" })
 map("n", "gI", module_call("snacks", "picker.lsp_implementations"), { desc = "LSP Implementations" })
 map("n", "gy", module_call("snacks", "picker.lsp_type_definitions"), { desc = "LSP Type Definitions" })
 map("n", "gR", module_call("snacks", "picker.lsp_references"), { desc = "LSP References" })
-map("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP Code Action" })
-map("n", "<leader>o", vim.lsp.buf.code_action, { desc = "LSP Code Action" })
+map("n", "<leader>ca", module_call("vim.lsp.buf", "code_action"), { desc = "LSP Code Action" })
+map("n", "<leader>o", module_call("vim.lsp.buf", "code_action"), { desc = "LSP Code Action" })
 map("n", "<leader>r", function()
   return ":IncRename " .. vim.fn.expand "<cword>"
 end, { expr = true, desc = "LSP Rename" })
 map("n", "<leader>ld", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
-map("n", "[d", vim.diagnostic.goto_prev, { desc = "Prev Diagnostic" })
-map("n", "]d", vim.diagnostic.goto_next, { desc = "Next Diagnostic" })
 map("n", "<leader>ls", module_call("snacks", "picker.lsp_symbols"), { desc = "LSP Symbols" })
 map("n", "<leader>lS", module_call("snacks", "picker.lsp_workspace_symbols"), { desc = "LSP Workspace Symbols" })
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(args)
     local opts = { buffer = args.buf, desc = "LSP Hover" }
+    local function lsp_map(key, fn, desc)
+      map("n", key, fn, { buffer = args.buf, desc = desc })
+    end
+    lsp_map("<leader>wa", vim.lsp.buf.add_workspace_folder, "Add Workspace Folder")
+    lsp_map("<leader>wr", vim.lsp.buf.remove_workspace_folder, "Remove Workspace Folder")
+    lsp_map("<leader>wl", function()
+      vim.print(vim.lsp.buf.list_workspace_folders())
+    end, "List Workspace Folders")
+    lsp_map("<leader>D", vim.lsp.buf.type_definition, "Type Definition")
+    lsp_map("<leader>ra", vim.lsp.buf.rename, "Rename")
     map("n", "K", vim.lsp.buf.hover, opts)
     map("n", "gh", vim.lsp.buf.hover, opts)
   end,

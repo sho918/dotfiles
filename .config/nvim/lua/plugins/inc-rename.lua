@@ -1,4 +1,3 @@
----@type NvPluginSpec
 return {
   {
     "smjonas/inc-rename.nvim",

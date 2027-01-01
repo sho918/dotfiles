@@ -1,4 +1,3 @@
----@type NvPluginSpec
 return {
   {
     "kevinhwang91/nvim-bqf",

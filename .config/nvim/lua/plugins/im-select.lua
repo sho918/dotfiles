@@ -1,4 +1,3 @@
----@type NvPluginSpec
 return {
   {
     "keaising/im-select.nvim",
