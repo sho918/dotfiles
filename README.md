@@ -63,10 +63,6 @@ ln -s (PWD)/.bashrc ~/.bashrc
 ln -s (PWD)/.ideavimrc ~/.ideavimrc
 ln -s (PWD)/.tool-versions ~/.tool-versions
 
-# Espanso
-ln -s (PWD)/espanso/match/dev.yml (espanso path config)/match/
-ln -s (PWD)/espanso/config/default.yml (espanso path config)/config/
-
 # Mise
 mise install
 
