@@ -86,5 +86,5 @@ if test (count $unix_socket_paths) -gt 0
     set -a cmd --config 'permissions.cc_commit.network.enabled=true' --config "$unix_socket_config"
 end
 
-set -a cmd -m gpt-6.1-terra --config 'model_reasoning_effort="low"' "$prompt"
+set -a cmd -m gpt-6.1-terra --effort low "$prompt"
 exec $cmd </dev/null
