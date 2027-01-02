@@ -21,12 +21,23 @@ rex.bind("ctrl+a>shift+n", "session.previous")
 rex.bind("ctrl+a>m", "client.tab.unread")
 rex.bind("ctrl+a>o", "session.collapse_others")
 
+-- The Review Block runs outside the login shell and may lack Homebrew's PATH.
+local dffy = "dffy"
+for _, path in ipairs({ "/opt/homebrew/bin/dffy", "/usr/local/bin/dffy" }) do
+  if rex.fs.stat(path) then
+    dffy = path
+    break
+  end
+end
 require("plugins.dffy.init").setup({
-  bin = "dffy",
+  bin = dffy,
   review = { command = "pr", title = "Pull Requests" },
 })
 rex.bind("ctrl+a>v", "dffy_toggle")
 rex.bind("ctrl+a>shift+v", "dffy_review")
+if rex.plugin then
+  rex.bind("ctrl+a>shift+r", "dffy_block")
+end
 
 local function focus_adjacent_pane(direction)
   -- Neovim's smart-splits handles internal splits before moving to Rex.

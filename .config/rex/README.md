@@ -35,6 +35,7 @@ fish の変更は新しいシェルから有効になる。
 | `Shift+A` | Codex / Claude Code を起動。Issue・PR からも開始できる |
 | `d` / `Shift+D` | 変更をレビュー / 取り込み済みの worktree を選んで整理 |
 | `v` / `Shift+V` | dffy をフローティング表示・最小化 / 分割ペインで変更を監視 |
+| `Shift+R` | Review Block をフローティング表示・最小化 |
 | `Shift+C` | 現在の worktree のコミット方法を選択 |
 | `p` / `s` | セッション・タブ・ペインを横断検索 / アクティビティを表示 |
 | `m` / `o` | 未読マークを切り替え / 他のセッションを折りたたむ |
@@ -112,6 +113,7 @@ GitHub の一覧では番号も直接入力できる。対象のセッション�
 `Ctrl+A → v` でフローティングペインを開く。
 同じキーで最小化すると次回も同じ位置から読めるが、`q` で終了すると位置はリセットされる。
 `Ctrl+A → Shift+V` は作業中のペインを分割して差分を監視する。
+`Ctrl+A → Shift+R` はセッション内のエージェントと指摘を一覧する。同じキーで最小化・再表示できる。
 ファイル移動や行ごとのコメント操作は [dffy の操作ガイド](../dffy/README.md) を参照。
 
 `Ctrl+A → d` の次の項目は新しいタブで実行する。
@@ -137,7 +139,7 @@ Codex に依頼する直前に **Take Checkpoint** を選び、作業後に **Si
 | Open Threads… | 未解決のコメントを一覧し、返信や解決を行う |
 | Pull Requests… | GitHub の PR を dffy で開く |
 | Review with Agent… | 対応するエージェントにレビューを依頼 |
-| Show Review Block | [作業状況と指摘の一覧](../dffy/README.md#review-block) を開く。Rex Server 1.1 系のブロック機能が必要 |
+| Show Review Block | `Ctrl+A → Shift+R` と同じ。[作業状況と指摘の一覧](../dffy/README.md#review-block) の表示を切り替える。Rex Server 1.1 系が必要 |
 
 ## worktree を整理する
 

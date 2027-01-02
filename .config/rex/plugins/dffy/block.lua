@@ -443,12 +443,23 @@ local function send(self, row, to, kept)
   choose(self, "SEND TO", sessions, function(key) send(self, row, key, kept) end)
 end
 
+-- A floating Review block would cover the agent or diff we just focused.
+local function minimize(self)
+  local _, layer = actions.windows({ block_id = self.id })
+  if layer.kind == "floating" and #layer.blocks == 1 then
+    assert(rex.session.set_layer_state{ layer_id = layer.layer_id, state = "minimized" })
+  end
+end
+
 -- Has `fn` show something of `tree` in the viewer, given where one opens, and
 -- keeps its pane, to come back from when the user quits it.
 local function view(self, tree, fn)
   local at, how = for_viewer(self)
   local pane = fn(at or beside(self, tree), how)
-  if pane then self.cache.viewers[pane] = true end
+  if pane then
+    self.cache.viewers[pane] = true
+    minimize(self)
+  end
 end
 
 local function diff(self)
@@ -465,6 +476,7 @@ local function open(self)
   elseif row.agent then
     local _, err = rex.session.focus_block{ block_id = row.agent.block_id }
     if err ~= nil then error(err, 0) end
+    minimize(self)
   elseif row.tree then
     local function show(id, path)
       view(self, row.tree, function(at, how)

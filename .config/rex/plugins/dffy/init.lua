@@ -430,17 +430,12 @@ local function review_block()
   end
 end
 
--- Opens the Review block on the repository at `root`, down the left of the
--- focused pane's window.
+-- Keep the session's Review block alive without resizing the terminals.
+local review_bounds = { 0.2, 0.12, 0.6, 0.76 }
+
 local function open_block(ctx, root)
-  local all, layer = windows(ctx)
-  local anchor = ctx.block_id
-  for _, of in ipairs(all[1].layers) do
-    local split = of.kind == "tiled" and of.layout and of.layout.split
-    if split and of.layer_id == layer.layer_id then anchor = split.split_id end
-  end
-  local made, err = rex.session.new_split{
-    anchor_id = anchor, direction = "horizontal", side = "before", ratio = 0.28, focus = true,
+  local made, err = rex.session.new_layer{
+    window_id = windows(ctx)[1].window_id, bounds = review_bounds, focus = true,
     layout = rex.layout.block{ flavor = BLOCK .. ".pane", options = { dir = root } },
   }
   if made == nil then error(err, 0) end
@@ -514,16 +509,19 @@ function M.setup(opts)
       category = "Dffy",
       name = "dffy_block",
       title = "Dffy: Show Review Block",
-      description = "Show the session's agents and the review threads that wait for you, "
-        .. "in a pane that follows them.",
+      description = "Show or minimize this session's floating review pane.",
       run = function(ctx)
         local block_id = review_block()
         if not block_id then
           open_block(ctx, (repository(ctx)))
           return
         end
-        local _, err = rex.session.focus_block{ block_id = block_id }
-        if err ~= nil then error(err, 0) end
+        local _, layer = windows({ block_id = block_id })
+        if layer.kind == "tiled" then
+          layer = assert(rex.session.float_block{ block_id = block_id, bounds = review_bounds })
+          return set_layer(layer, "normal")
+        end
+        return set_layer(layer, ctx.block_id == block_id and "minimized" or "normal")
       end,
     }
   end

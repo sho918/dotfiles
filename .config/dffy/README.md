@@ -12,11 +12,12 @@
 | --- | --- | --- |
 | 作業中に差分を一時的に見る | Rex で `Ctrl+A → v` | 同じ worktree のフローティングペインを再利用 |
 | Codex の作業を隣で見続ける | Rex で `Ctrl+A → Shift+V` | 分割ペイン |
+| エージェントと指摘を一覧する | Rex で `Ctrl+A → Shift+R` | [Review Block](#review-block) をフローティング表示 |
 | 差分専用のタブを開く | Rex で `Ctrl+A → d → Watch Changes` | 新しいタブ |
 | 編集中のファイルの現在行から見る | Neovim のノーマルモードで `Space → g → v` | Neovim 内のフローティングターミナル |
 | シェルで未コミットの変更を見る | `dffy` | 現在のターミナル |
 
-Rex と Neovim から開く 4 通りは `dffy --watch` を使い、保存、ステージ、コミットに合わせて表示を更新する。
+Rex と Neovim から差分を開くと `dffy --watch` が保存、ステージ、コミットに合わせて表示を更新する。
 Neovim では先に `:w` で保存し、確認後に `q` で編集に戻る。
 Rex の **Open in Neovim** と Neovim の `Space → g → d` は CodeDiff を開く。
 
@@ -216,7 +217,11 @@ Codex が `dffy comments listen --as codex` を実行している間、`dffy com
 
 ## Review Block
 
-Rex の `Cmd+Shift+P` から **Dffy: Show Review Block** を選ぶ。
+Rex で `Ctrl+A → Shift+R` を押すと、セッションごとに 1 つの一覧が画面中央に浮かぶ。
+一覧にフォーカスがあるときに同じキーを押すと最小化し、もう一度押すと同じ一覧に戻る。
+`Cmd+Shift+P` の **Dffy: Show Review Block** でも切り替えられる。
+`Enter` でエージェントや指摘に移動したり、`d` で差分を開いたりすると一覧は自動で隠れる。
+
 Rex Server 1.1 系のブロック機能が必要で、1.0 系ではこの項目は表示されない。
 [Brewfile](../../Brewfile) の `rex-app@snapshot` で使える。
 Mac アプリとサーバーのバージョンは別なので、稼働中のサーバーは `rex whoami --json` の `rex_version` で確認する。
@@ -271,7 +276,7 @@ dffy 0.17.0 ではこの自動レビューの起動に Claude Code と Pi が対
 [ルートのセットアップ手順](../../README.md) で [Rex プラグイン](../rex/plugins/dffy/) と Codex スキルを配置するため、`dffy rex install` と `dffy agents setup --agent codex` の追加実行は不要。
 [Rex の設定](../rex/init.lua) は `require` で直接読み込むため、`dffy rex status` の読み込み行だけが `missing` でも、`rex actions` に `dffy_toggle` などがあれば利用できる。
 本体更新時は Lua 2 ファイルと Codex スキルの `outdated` を確認する。
-同梱ファイルは本体と別に更新する。
+同梱ファイルは本体と別に更新する。Lua 2 ファイルには Review Block のフローティング表示と自動最小化の変更があるため、更新時もこの差分を残す。
 
 ### その他の CLI コマンド
 
