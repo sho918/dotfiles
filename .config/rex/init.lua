@@ -21,14 +21,14 @@ rex.bind("ctrl+a>shift+n", "session.previous")
 rex.bind("ctrl+a>m", "client.tab.unread")
 rex.bind("ctrl+a>o", "session.collapse_others")
 
-local function focus_from_shell(direction)
+local function focus_adjacent_pane(direction)
   local process = rex.block.call(terminal, "process", {})
   local foreground = process and process.foreground
-  if not foreground or foreground.name ~= "fish" then
+  if not foreground or (foreground.name ~= "fish" and foreground.name ~= "codex") then
     return false
   end
 
-  -- Preserve fish shortcuts when there is no adjacent pane.
+  -- Preserve application shortcuts when there is no adjacent pane.
   local view = rex.session.view({})
   local result = view and rex.session.focus_direction({ direction = direction, wrap = false })
   return result ~= nil and result.revision ~= view.revision
@@ -37,7 +37,7 @@ end
 rex.bind("ctrl+a>r", "client.mode.enter", { name = "resize" })
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
   rex.bind("ctrl+" .. key, function()
-    return focus_from_shell(direction)
+    return focus_adjacent_pane(direction)
   end)
   rex.bind("ctrl+a>" .. key, "pane.focus", { direction = direction, wrap = false })
   rex.bind("resize/" .. key, "pane.resize", { direction = direction })
