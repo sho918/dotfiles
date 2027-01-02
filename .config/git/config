@@ -20,9 +20,7 @@
 [core]
     compression = 9
     preloadindex = true
-    pager = git-split-diffs --color | less -RFX
-[split-diffs]
-    theme-name = github-dark-dim
+    pager = dffy
 [filter "lfs"]
     clean = git-lfs clean -- %f
     smudge = git-lfs smudge -- %f

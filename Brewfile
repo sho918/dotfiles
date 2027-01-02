@@ -2,7 +2,7 @@
 brew "git"
 brew "git-lfs"
 brew "ghq"
-brew "git-split-diffs"
+cask "dffydev/tap/dffy"
 brew "worktrunk"
 brew "raine/git-surgeon/git-surgeon"
 
