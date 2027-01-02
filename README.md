@@ -17,44 +17,44 @@ brew bundle
 # Change default shell to fish
 echo /opt/homebrew/bin/fish | sudo tee -a /etc/shells
 chsh -s /opt/homebrew/bin/fish
+```
 
-# Install fisher
-curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher
-fisher update
+新しい fish を開き、dotfiles のルートで以下を実行する。
 
-# BetterLeaks
-mise install betterleaks
-git config --local core.hooksPath .githooks
+```fish
+# Karabiner-Elements の初期設定。既存のプロファイルは上書きしない。
+mkdir -p ~/.config/karabiner
+if not test -e ~/.config/karabiner/karabiner.json
+    cp -n .config/karabiner/karabiner.json ~/.config/karabiner/
+end
 
 # Symlink
-mkdir -p ~/.config/{fish,git,worktrunk,tinycast,zed,mise,lazygit}
-mkdir -p ~/.config/fish/{completions,conf.d}
+mkdir -p ~/.config/{fish,git,worktrunk,tinycast,zed,mise}
+mkdir -p ~/.config/fish/conf.d
 ln -s (PWD)/.config/fish/config.fish ~/.config/fish/
 ln -s (PWD)/.config/fish/fish_plugins ~/.config/fish/
 ln -s (PWD)/.config/fish/conf.d/abbr.fish ~/.config/fish/conf.d/
 ln -s (PWD)/.config/fish/conf.d/worktrunk.fish ~/.config/fish/conf.d/
 ln -s (PWD)/.config/fish/conf.d/history-filter.fish ~/.config/fish/conf.d/
 ln -s (PWD)/.config/fish/conf.d/rex.fish ~/.config/fish/conf.d/
-ln -s (PWD)/.config/fish/completions/aws-vault.fish ~/.config/fish/completions/
-ln -s (PWD)/.config/fish/completions/container-use.fish ~/.config/fish/completions/
 ln -s (PWD)/.config/git/config ~/.config/git/
 ln -s (PWD)/.config/git/aliases ~/.config/git/
 ln -s (PWD)/.config/git/allowed_signers ~/.config/git/
-ln -s (PWD)/.config/git/hooks ~/.config/git/
 ln -s (PWD)/.config/worktrunk/config.toml ~/.config/worktrunk/
 ln -s (PWD)/.config/worktrunk/commit.fish ~/.config/worktrunk/
 ln -s (PWD)/.config/tinycast/settings.json ~/.config/tinycast/
 ln -s (PWD)/.config/rex ~/.config/
 ln -s (PWD)/.config/television ~/.config/
 ln -s (PWD)/.config/mise/config.toml ~/.config/mise/
-ln -s (PWD)/.config/lazygit/config.yml ~/.config/lazygit/
 ln -s (PWD)/.config/zed/settings.json ~/.config/zed/
 ln -s (PWD)/.config/zed/keymap.json ~/.config/zed/
 ln -s (PWD)/.config/nvim ~/.config/
 ln -s (PWD)/.config/stylua.toml ~/.config/stylua.toml
 ln -s (PWD)/.bashrc ~/.bashrc
-ln -s (PWD)/.ideavimrc ~/.ideavimrc
 ln -s (PWD)/.tool-versions ~/.tool-versions
+
+# Install the plugins listed in fish_plugins
+curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher update
 
 # Worktrunk
 touch ~/.config/git/ignore
@@ -65,22 +65,17 @@ git-surgeon install-skill --codex
 # Mise
 mise install
 
-# Enable secret scanning before commits in this repository
+# Enable BetterLeaks before commits in this repository
 git config --local core.hooksPath .githooks
-
-# gh
-gh extension install dlvhdr/gh-dash
-
-# Claude Code
-mkdir -p ~/.claude
-ln -s (PWD)/.claude/settings.json ~/.claude/
-
-# Codex
-mkdir -p ~/.codex
-ln -s (PWD)/.codex/config.toml ~/.codex/
 ```
 
 [Rex の初期設定とキーバインド](.config/rex/README.md)
+
+## Karabiner-Elements
+
+[US キーボード用の初期設定](.config/karabiner/karabiner.json)では、左の Command を単独で押すと英数、右を単独で押すとかなに切り替わる。
+ほかのキーと組み合わせると通常の Command として動作する。接続機器の設定は各 Mac で管理する。
+すでに設定がある場合は、必要に応じて `complex_modifications.rules` のルールだけを使っているプロファイルに追加する。
 
 ## Worktrunk
 

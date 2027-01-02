@@ -9,15 +9,6 @@ if test -d "/home/linuxbrew/.linuxbrew"
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 end
 
-# Configuring Completions in fish
-# https://docs.brew.sh/Shell-Completion#configuring-completions-in-fish
-if test -d (brew --prefix)"/share/fish/completions"
-    set -gx fish_complete_path $fish_complete_path (brew --prefix)/share/fish/completions
-end
-if test -d (brew --prefix)"/share/fish/vendor_completions.d"
-    set -gx fish_complete_path $fish_complete_path (brew --prefix)/share/fish/vendor_completions.d
-end
-
 #
 # Home
 #
@@ -99,14 +90,11 @@ zoxide init fish | source
 direnv hook fish | source
 
 #
-# Jetbrains
-#
-fish_add_path $HOME/bin
-
-#
 # GPG
 #
-set -x GPG_TTY `tty`
+if isatty stdin
+    set -gx GPG_TTY (tty)
+end
 
 #
 # Pipx
@@ -114,16 +102,9 @@ set -x GPG_TTY `tty`
 fish_add_path $HOME/.local/bin
 
 #
-# Rye
-#
-fish_add_path $HOME/.rye/shims
-
-#
 # mysql-client
 #
-set -x PKG_CONFIG_PATH (brew --prefix)/opt/mysql-client/lib/pkgconfig
-
-#
-# claude-code
-#
-# set -x CLAUDE_CODE_EFFORT_LEVEL max
+set -l mysql_pkgconfig (brew --prefix)/opt/mysql-client/lib/pkgconfig
+if test -d "$mysql_pkgconfig"; and not contains -- "$mysql_pkgconfig" $PKG_CONFIG_PATH
+    set -gx PKG_CONFIG_PATH "$mysql_pkgconfig" $PKG_CONFIG_PATH
+end

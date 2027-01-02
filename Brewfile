@@ -1,6 +1,6 @@
 # Git
 brew "git"
-brew "git-now"
+brew "git-lfs"
 brew "ghq"
 brew "git-split-diffs"
 brew "worktrunk"
@@ -14,10 +14,9 @@ brew "fd"
 brew "zoxide"
 
 # Dev
-brew "jq"
+brew "jq" unless File.executable?("/usr/bin/jq")
 brew "yq"
 brew "mise"
-brew "lazydocker"
 brew "direnv"
 brew "gh"
 brew "eza"
@@ -43,7 +42,7 @@ brew "git-filter-repo"
 brew "awscli"
 brew "yukiarrr/tap/ecsk"
 cask "session-manager-plugin"
-cask "aws-vault-binary"
+brew "aws-vault"
 
 # GCP
 cask "gcloud-cli"
@@ -69,7 +68,6 @@ cask "tinycast"
 # App - Work
 cask "slack"
 cask "notion"
-cask "notion-calendar"
 cask "discord"
 
 # App - Dev
@@ -82,7 +80,7 @@ cask "chatgpt"
 cask "claude"
 cask "codex"
 cask "claude-code"
-brew "copilot-cli"
+cask "copilot-cli"
 
 # App - Other
 cask "zoom"
