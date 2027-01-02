@@ -1,5 +1,5 @@
 [alias]
-  b = ws list --type local --prs
+  b = !wt list --branches --full
   d = diff
   ds = diff --staged
   l = log --pretty=format:'%C(red)%h%Creset %C(green)%cd%Creset %s %C(yellow)[%an] <%ae>%Creset %C(cyan)%d%Creset' --abbrev-commit --date=format-local:'%Y-%m-%d %H:%M'
@@ -9,16 +9,16 @@
   f = fetch --prune
   cm = commit -m
   cob = checkout -b
-  cow = ws new
+  cow = !wt switch --no-cd --create
 
   dev = switch develop
-  main = ws main
-  master = ws main
+  main = !wt switch --no-cd ^
+  master = main
   back = switch -
   amend = commit --amend --no-edit
   undo = reset HEAD~
   pushf = push --force-with-lease --force-if-includes
-  co = ws open
+  co = !wt switch --no-cd --branches --remotes
   pushup = !git push --set-upstream origin `git symbolic-ref --short HEAD`
-  cleanup = ws cleanup
+  cleanup = !wt step prune --dry-run
   aliases = !git config -l | grep ^alias\\. | cut -c 7-

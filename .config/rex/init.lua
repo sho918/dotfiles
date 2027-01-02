@@ -55,9 +55,18 @@ local function active_window()
   error("No active window")
 end
 
-local function pick(title, items)
-  assert(#items > 0, "No matches for " .. title)
-  local value, reason, detail = rex.ui.pick({ title = title, items = items })
+local function pick(title, items, options)
+  local prompt = options or {}
+  assert(#items > 0 or prompt.allow_other, "No matches for " .. title)
+  -- Rex rejects the entire prompt above 2,000 rows.
+  if #items > 2000 then
+    title = title .. " (first 2,000 of " .. #items .. ")"
+    for i = #items, 2001, -1 do
+      items[i] = nil
+    end
+  end
+  prompt.title, prompt.items = title, items
+  local value, reason, detail = rex.ui.pick(prompt)
   if not value and reason ~= "cancelled" then
     error(detail or reason)
   end

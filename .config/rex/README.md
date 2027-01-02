@@ -32,12 +32,17 @@ fish の変更は新しいシェルから有効になる。
 | `Space` | 一覧から選んだペインと位置を交換 |
 | `[` / `]` | タブやセッションをまたいで移動履歴を戻る / 進む |
 | `c` / `u` | 新しいタブを開く / 直近に閉じたペインを復元 |
+| `Shift+A` | Codex / Claude Code を起動。Issue・PR からも開始できる |
+| `d` / `Shift+D` | 変更をレビュー / 取り込み済みの worktree を選んで整理 |
+| `Shift+C` | 現在の worktree のコミット方法を選択 |
 | `p` / `s` | セッション・タブ・ペインを横断検索 / アクティビティを表示 |
 | `m` / `o` | 未読マークを切り替え / 他のセッションを折りたたむ |
 | `w` / `,` | セッションを切り替え / 名前を変更 |
 | `n` / `Shift+N` | 次 / 前のセッションに移動 |
 | `g` | ghq のリポジトリを選んでセッションを開く |
-| `b` / `Shift+B` | 現在のリポジトリの worktree を選択 / ブランチ名を入力して作成 |
+| `b` / `Shift+B` | Worktrunk の一覧を開く / デフォルトブランチから worktree を作成 |
+| `.` | 直前の worktree に戻る |
+| `Shift+P` | GitHub の PR を選んで worktree を開く |
 | `Shift+G` / `t` | Lazygit / fish をフローティング表示。同じキーで最小化・再表示 |
 | `Enter` | コピーモードに入る |
 | `f` | 最近の履歴から URL や `.`、`_`、`-` を含む単語を選んでコピー |
@@ -51,17 +56,80 @@ fish でも隣にペインがあれば同じキーで移動し、なければ通
 
 ## リポジトリと worktree
 
-`Ctrl+A → g` でリポジトリを開く。`Ctrl+A → b` では現在のペインの作業ディレクトリを基に、
-同じリポジトリの worktree をブランチ名とパスで選べる。
-`Ctrl+A → Shift+B` は `git ws new <branch> --no-init` を実行し、その worktree を開く。
-リポジトリ固有の初期化コマンドは実行しない。すでに開いているブランチなら既存の worktree に戻る。
-現在のシェルでディレクトリだけを変更するときは fish の `Ctrl+G` を使う。
+`Ctrl+A → g` でリポジトリを開く。`Ctrl+A → b` で、現在のペインのリポジトリにある
+worktree を選ぶ。直前に開いたものを先頭に表示し、現在地、未コミットの追加・削除行数、
+コンフリクト、ロック状態を右側に表示する。星はメインの worktree を示す。
+
+入力欄にはブランチ名、PR 番号（`#123`）、デフォルトブランチ（`^`）、直前の worktree（`-`）を
+直接入力できる。入力した文字列をそのまま使う候補を選ぶと、Worktrunk が該当する worktree を開く。
+一覧の末尾からは次の操作も選べる。
+
+| 項目 | 操作 |
+| --- | --- |
+| Open Branch | ローカルブランチと取得済みのリモートブランチを最新コミットの件名で見分けて開く |
+| Open Pull Request | GitHub のオープン PR を最大 100 件表示。タイトル、ブランチ、作成者、ドラフト状態を確認して選ぶか、番号を直接入力する |
+| Create Worktree | デフォルトブランチから作成する。ローカルに同名ブランチがあればそれを開く |
+| Create Worktree from Current HEAD | 現在のコミットから作成する。未コミットの変更は引き継がない |
+| Preview Cleanup | `wt step prune --dry-run` の候補と理由を確認する。選択しても削除しない |
+
+PR 一覧の取得には認証済みの `gh` を使う。Rex からの切り替えは `wt switch --no-cd --no-hooks` で行い、
+元のペインはそのまま残す。現在の fish で移動するには `wt switch`、ghq のリポジトリを選ぶには `Ctrl+G` を使う。
 
 各 worktree に1つのセッションを割り当てる。GitHub のセッション名は `github.com/` を省き、
 `sho918/dotfiles` のように表示する。追加の worktree では末尾に `@ブランチ名` が付く。
 初回は従来の名前でも既存のセッションを引き継ぎ、以後はパスとセッション ID で照合する。
 名前を変えても同じセッションに戻れる。
 対応表は `$XDG_STATE_HOME/rex/projects.json`（既定は `~/.local/state/rex/projects.json`）に保存する。
+
+## エージェントを起動する
+
+`Ctrl+A → Shift+A` で **Start Agent** を開く。最後の入力欄に作業指示を入れて **Start** を選ぶ。
+空欄なら指示なしで起動する。途中で `Esc` を押すと worktree やタブを作らずに終了する。
+
+| 項目 | 起動先 |
+| --- | --- |
+| Codex / Claude Code · New Worktree | 指定したブランチのセッション。新規ブランチはデフォルトブランチから作成 |
+| Codex / Claude Code · Current Worktree | 現在の worktree のルートを開いた新しいタブ |
+| From GitHub Issue | Issue とエージェントを選び、ブランチ名（初期値は `issue-番号`）と指示を編集 |
+| From Pull Request | PR とエージェントを選び、PR のブランチでレビューを開始 |
+
+GitHub の一覧では番号も直接入力できる。対象のセッションがすでにあれば新しいタブを追加する。
+
+## 変更をレビューする
+
+`Ctrl+A → d` で **Review Changes** を開く。**Branch Diff** は `wt step diff` を実行し、
+デフォルトブランチとの分岐点からの変更を、未コミット・未追跡のファイルも含めて表示する。
+**Working Changes** は未ステージの差分、**Staged Changes** はステージ済みの差分、
+**Recent Commits** は直近 40 件の履歴を表示する。
+**Open Pull Request** で現在のブランチの PR をブラウザで開ける。
+**Open in Neovim** は新しいタブで `nvim +CodeDiff` を実行する。
+
+## worktree を整理する
+
+`Ctrl+A → Shift+D` で **Cleanup Worktrees** を開く。対象を複数選び、`Cmd+Enter` で確認画面に進む。
+パスと終了予定のセッションを確認し、**Remove** を選ぶと worktree を削除する。
+**ローカルブランチは残るが、worktree 内の Git 管理外の除外ファイル（例 `.env`）は削除される。**
+
+- `wt step prune --dry-run` の取り込み済み候補を使う。既定では作成から 1 日未満のものは含まれない。
+- メイン、現在地、変更あり、ロック中、detached HEAD、使用中の worktree は対象外。
+  使用状況は Rex の対応表と `lsof` で取得できる自分のプロセスの作業ディレクトリで判定する。
+- シェルを含む全端末が終了したセッションだけ **Close finished session** と表示し、削除後に閉じる。
+  起動中のシェルやサーバーは停止しない。選択後に候補や HEAD が変わった場合は削除を中止する。
+- `Ctrl+A → b` の **Preview Cleanup** は従来どおり確認専用。ブランチ単体の候補なども表示する。
+
+## コミット
+
+`Ctrl+A → Shift+C` で **Commit Changes** を開く。現在のペインがある worktree を対象に、
+選択したコマンドを新しいタブで実行する。終了後もタブに結果が残る。`Esc` で選択を取り消せる。
+
+| 項目 | 処理 |
+| --- | --- |
+| Auto Commit（Japanese / English） | `wt cc` / `wt cce` で Codex が変更を目的ごとに分けてコミット |
+| Single Commit | 未追跡ファイルを含む全変更を1つのコミットにまとめる。メッセージは日本語 |
+| Preview Commit Message | Single Commit と同じ範囲のメッセージを生成して表示。ステージもコミットもしない |
+
+プレビュー後に Single Commit を選ぶと、メッセージは再生成される。
+[コマンドと設定](../../README.md#コミット)も参照。
 
 ## Codex と Claude Code
 

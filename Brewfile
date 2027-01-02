@@ -1,10 +1,10 @@
 # Git
-tap "sho918/git-ws", "https://github.com/sho918/git-ws"
 brew "git"
 brew "git-now"
 brew "ghq"
 brew "git-split-diffs"
-brew "sho918/git-ws/git-ws"
+brew "worktrunk"
+brew "raine/git-surgeon/git-surgeon"
 
 # Fish
 brew "fish"

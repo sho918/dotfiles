@@ -23,7 +23,7 @@ local function save_projects(projects, exec)
   assert(os.rename(tmp, state_file))
 end
 
-local function open_project(path, full_label, exec)
+local function open_project(path, full_label, exec, layout)
   local label = full_label:gsub("^github%.com/", "")
   local saved = read_projects()
   local active = {}
@@ -38,8 +38,10 @@ local function open_project(path, full_label, exec)
       id = session.session_id
     end
   end
-  if not id then
-    local layout = rex.layout.block({ flavor = terminal .. ".shell", options = { cwd = path } })
+  if id and layout then
+    assert(rex.call("session.new_window", { session_id = id, layout = layout }))
+  elseif not id then
+    layout = layout or rex.layout.block({ flavor = terminal .. ".shell", options = { cwd = path } })
     -- Long branch names may exceed Rex's session label limit.
     if #label > 128 then
       label = nil
@@ -55,20 +57,6 @@ end
 
 local function repo_label(path)
   return path:match("[^/]+/[^/]+/[^/]+$") or path
-end
-
-local function worktrees(cwd, exec)
-  local raw = exec({ "git", "worktree", "list", "--porcelain", "-z" }, { cwd = cwd })
-  local items = {}
-  for record in raw:gmatch("(.-)%z%z") do
-    local path = record:match("^worktree ([^%z]+)")
-    if path and not record:find("%zprunable") and not record:find("%zbare") then
-      local branch = record:match("%zbranch refs/heads/([^%z]+)")
-      local title = branch or ("Detached " .. record:match("%zHEAD (%x+)"):sub(1, 8))
-      table.insert(items, { id = path, title = title, subtitle = path })
-    end
-  end
-  return items
 end
 
 local function setup(pick, exec)
@@ -88,59 +76,17 @@ local function setup(pick, exec)
   })
   rex.bind("ctrl+a>g", "repository_picker")
 
-  local function switch_worktree(create)
-    local process = assert(rex.block.call(terminal, "process", {}))
-    local cwd = assert((process.foreground or process.child).cwd, "No working directory")
-    local branch
-    if create then
-      local reason, detail
-      branch, reason, detail =
-        rex.ui.input({ title = "Create Worktree", placeholder = "feature/...", confirm = "Create" })
-      if not branch and reason == "cancelled" then
-        return
-      end
-      assert(branch, detail or reason)
-      local valid = assert(rex.exec({ "git", "check-ref-format", "refs/heads/" .. branch }, { cwd = cwd }))
-      assert(valid.ok and not branch:match("^%-"), "Invalid branch name")
-      exec({ "git", "ws", "new", branch, "--no-init" }, { cwd = cwd })
+  local function open_worktree(root, path, branch, layout)
+    local label = repo_label(root)
+    if path ~= root then
+      label = label .. "@" .. branch
     end
-    local items = worktrees(cwd, exec)
-    local path
-    if not create then
-      path = pick("Switch Worktree", items)
-      if not path then
-        return
-      end
-    end
-    for index, item in ipairs(items) do
-      if (create and item.title == branch) or item.id == path then
-        local label = repo_label(items[1].id)
-        if index > 1 then
-          label = label .. "@" .. item.title
-        end
-        open_project(item.id, label, exec)
-        return
-      end
-    end
-    error("Worktree not found")
+    open_project(path, label, exec, layout)
   end
-
-  rex.action({
-    name = "worktree_picker",
-    title = "Switch Worktree",
-    run = function()
-      switch_worktree(false)
-    end,
-  })
-  rex.action({
-    name = "new_worktree",
-    title = "Create Worktree",
-    run = function()
-      switch_worktree(true)
-    end,
-  })
-  rex.bind("ctrl+a>b", "worktree_picker")
-  rex.bind("ctrl+a>shift+b", "new_worktree")
+  local cleanup = require("cleanup")
+  require("worktrunk").setup(pick, exec, open_worktree, function(cwd)
+    cleanup.run(cwd, pick, exec, read_projects, save_projects)
+  end)
 end
 
 return { setup = setup }
