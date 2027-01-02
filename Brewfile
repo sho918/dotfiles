@@ -71,7 +71,7 @@ cask "notion"
 cask "discord"
 
 # App - Dev
-cask "rex-app"
+cask "rex-app@snapshot"
 cask "obsidian"
 cask "zed"
 
