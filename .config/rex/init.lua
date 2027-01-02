@@ -22,9 +22,9 @@ rex.bind("ctrl+a>m", "client.tab.unread")
 rex.bind("ctrl+a>o", "session.collapse_others")
 
 local function focus_adjacent_pane(direction)
+  -- Neovim's smart-splits handles internal splits before moving to Rex.
   local process = rex.block.call(terminal, "process", {})
-  local foreground = process and process.foreground
-  if not foreground or (foreground.name ~= "fish" and foreground.name ~= "codex") then
+  if process and process.foreground and process.foreground.name == "nvim" then
     return false
   end
 
@@ -40,6 +40,7 @@ for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) d
     return focus_adjacent_pane(direction)
   end)
   rex.bind("ctrl+a>" .. key, "pane.focus", { direction = direction, wrap = false })
+  rex.bind("ctrl+a>ctrl+" .. key, "pane.send_key", { key = "ctrl+" .. key })
   rex.bind("resize/" .. key, "pane.resize", { direction = direction })
 end
 rex.bind("resize/enter", "client.mode.exit")
