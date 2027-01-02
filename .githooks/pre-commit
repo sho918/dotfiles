@@ -1,9 +1,17 @@
-#!/bin/sh
-set -eu
+#!/bin/bash
+set -euo pipefail
 
-if ! command -v betterleaks >/dev/null 2>&1; then
-    echo 'BetterLeaks が見つかりません。mise install betterleaks を実行してください。' >&2
+# Prefer the Homebrew binary even when an older mise version is still on PATH.
+if command -v brew >/dev/null 2>&1; then
+    betterleaks="$(brew --prefix)/bin/betterleaks"
+else
+    betterleaks="$(command -v betterleaks || true)"
+fi
+
+if [[ ! -x "$betterleaks" ]]; then
+    echo 'BetterLeaks が見つかりません。brew install betterleaks を実行してください。' >&2
     exit 1
 fi
 
-exec betterleaks git --pre-commit --staged --redact --verbose --no-banner --validation=false
+git diff --cached --no-ext-diff --no-textconv --no-color --unified=0 |
+    "$betterleaks" stdin --git-diff --redact --no-banner --validate=false --analyze=false

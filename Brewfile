@@ -34,6 +34,7 @@ brew "television"
 brew "crit"
 
 # Security
+brew "betterleaks"
 brew "gitleaks"
 brew "trufflehog"
 brew "git-filter-repo"
