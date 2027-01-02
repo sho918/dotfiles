@@ -286,6 +286,10 @@ local function setup(pick, exec, open, cleanup)
     local root = root_of(cwd)
     local commands = {
       branch = { "wt", "step", "diff" },
+      dffy_review = { "dffy", "--watch" },
+      dffy_checkpoint = { "dffy", "checkpoint" },
+      dffy_since_checkpoint = { "dffy", "--since-checkpoint" },
+      dffy_reviews = { "dffy", "pr" },
       working = { "git", "diff" },
       staged = { "git", "diff", "--cached" },
       log = { "git", "log", "--oneline", "--decorate", "--graph", "-40" },
@@ -295,14 +299,20 @@ local function setup(pick, exec, open, cleanup)
       { id = "branch", title = "Branch Diff", detail = "Since branching · All changes", icon = "branch" },
       { id = "working", title = "Working Changes", detail = "Unstaged", icon = "document" },
       { id = "staged", title = "Staged Changes", icon = "document" },
+      { id = "dffy_review", title = "Watch Changes", detail = "Dffy · All uncommitted changes", icon = "document" },
+      { id = "dffy_checkpoint", title = "Take Checkpoint", detail = "Dffy · Save the working tree", icon = "clock" },
+      { id = "dffy_since_checkpoint", title = "Since Checkpoint", detail = "Dffy · Latest", icon = "clock" },
       { id = "log", title = "Recent Commits", icon = "clock" },
+      { id = "dffy_reviews", title = "Review Pull Request", detail = "Dffy · GitHub", icon = "globe" },
       { id = "pr", title = "Open Pull Request", detail = "Browser", icon = "globe" },
       { id = "nvim", title = "Open in Neovim", detail = "CodeDiff", icon = "code" },
     })
     if choice == "pr" then
       exec({ "gh", "pr", "view", "--web" }, { cwd = root })
     elseif choice then
-      assert(rex.session.new_window({ layout = command_layout(root, commands[choice], choice ~= "nvim") }))
+      local command = commands[choice]
+      local keep_open = command[1] == "git" or command[1] == "wt" or choice == "dffy_checkpoint"
+      assert(rex.session.new_window({ layout = command_layout(root, command, keep_open) }))
     end
   end
 

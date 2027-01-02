@@ -155,6 +155,7 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | Line Move    | Visual `<M-j>`      | Move selection down (`mini.move`)                     |
 | Line Move    | Visual `<M-k>`      | Move selection up (`mini.move`)                       |
 | Git          | `<leader>gd`        | CodeDiff worktree                      |
+| Git          | `<leader>gv`        | Watch changes in dffy at the cursor    |
 | Git          | `<leader>gD`        | CodeDiff previous commit               |
 | Git          | `<leader>gs`        | CodeDiff staged                        |
 | Git          | `<leader>gh`        | File history                           |
@@ -349,6 +350,7 @@ ESLint also needs a project-local ESLint installation and configuration. Use `:c
 - The built-in `[d` and `]d` mappings accept a count and show diagnostic details after each jump.
 - CodeDiff v4 replaces Diffview. Existing Git prefixes stay the same; `<leader>gq` closes a CodeDiff view and `<leader>gt` toggles the file panel in its explorer view.
 - CodeDiff downloads its native diff library on first use.
+- `<leader>gv` opens [dffy](../dffy/README.md) at the current file and line in a floating Snacks terminal. Save first to include edits. Press `q` to return to the buffer. The [Rex shortcuts](../rex/README.md#dffy) open a separate pane.
 - `nvim-surround` v4 keeps the core `ys`, `ds`, and `cs` operations.
 - `modes.nvim` loads automatically from SourceHut and derives mode colors from the active theme; the previous `setup()` options are no longer used.
 - In normal mode, `Ctrl+H/J/K/L` moves between Neovim windows first. At an edge, smart-splits moves to the adjacent Rex pane without wrapping if `REX_BLOCK` is set and the `rex` CLI is available. Otherwise, movement stays within Neovim.

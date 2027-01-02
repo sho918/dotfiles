@@ -1,0 +1,6 @@
+theme = catppuccin-mocha
+view = auto
+split-min-width = 140
+syntax-diff = true
+wrap = true
+agent = codex

@@ -21,6 +21,13 @@ rex.bind("ctrl+a>shift+n", "session.previous")
 rex.bind("ctrl+a>m", "client.tab.unread")
 rex.bind("ctrl+a>o", "session.collapse_others")
 
+require("plugins.dffy.init").setup({
+  bin = "dffy",
+  review = { command = "pr", title = "Pull Requests" },
+})
+rex.bind("ctrl+a>v", "dffy_toggle")
+rex.bind("ctrl+a>shift+v", "dffy_review")
+
 local function focus_adjacent_pane(direction)
   -- Neovim's smart-splits handles internal splits before moving to Rex.
   local process = rex.block.call(terminal, "process", {})

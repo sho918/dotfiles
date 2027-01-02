@@ -137,6 +137,20 @@ map("v", "<C-j>", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
 map("v", "<C-k>", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
 
 -- Git
+map("n", "<leader>gv", function()
+  local file = vim.api.nvim_buf_get_name(0)
+  local root = vim.fs.root(0, ".git")
+  if not root then
+    vim.notify("Dffy: no Git worktree found", vim.log.levels.WARN)
+    return
+  end
+  local cmd = { "dffy", "--watch" }
+  local path = vim.bo.buftype == "" and vim.fs.relpath(root, file)
+  if path and vim.fn.filereadable(file) == 1 then
+    vim.list_extend(cmd, { "--goto", path .. ":" .. vim.fn.line "." })
+  end
+  require("snacks").terminal(cmd, { cwd = root, win = { position = "float" } })
+end, { desc = "Git: Dffy at Cursor" })
 map("n", "<leader>gd", "<cmd>CodeDiff<cr>", { desc = "Git Diff (Working Tree)" })
 map("n", "<leader>gD", "<cmd>CodeDiff HEAD~1<cr>", { desc = "Git Diff (Prev Commit)" })
 map("n", "<leader>gh", "<cmd>CodeDiff history %<cr>", { desc = "Git File History" })

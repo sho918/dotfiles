@@ -34,6 +34,7 @@ fish の変更は新しいシェルから有効になる。
 | `c` / `u` | 新しいタブを開く / 直近に閉じたペインを復元 |
 | `Shift+A` | Codex / Claude Code を起動。Issue・PR からも開始できる |
 | `d` / `Shift+D` | 変更をレビュー / 取り込み済みの worktree を選んで整理 |
+| `v` / `Shift+V` | dffy をフローティング表示・最小化 / 分割ペインで変更を監視 |
 | `Shift+C` | 現在の worktree のコミット方法を選択 |
 | `p` / `s` | セッション・タブ・ペインを横断検索 / アクティビティを表示 |
 | `m` / `o` | 未読マークを切り替え / 他のセッションを折りたたむ |
@@ -105,6 +106,38 @@ GitHub の一覧では番号も直接入力できる。対象のセッション�
 **Recent Commits** は直近 40 件の履歴を表示する。
 **Open Pull Request** で現在のブランチの PR をブラウザで開ける。
 **Open in Neovim** は新しいタブで `nvim +CodeDiff` を実行する。
+
+### dffy
+
+`Ctrl+A → v` でフローティングペインを開く。
+同じキーで最小化すると次回も同じ位置から読めるが、`q` で終了すると位置はリセットされる。
+`Ctrl+A → Shift+V` は作業中のペインを分割して差分を監視する。
+ファイル移動や行ごとのコメント操作は [dffy の操作ガイド](../dffy/README.md) を参照。
+
+`Ctrl+A → d` の次の項目は新しいタブで実行する。
+
+| 項目 | 操作 |
+| --- | --- |
+| Watch Changes | 未追跡ファイルを含む未コミットの変更を監視する |
+| Take Checkpoint | 作業中の状態をローカルに保存する。HEAD とステージは変わらない |
+| Since Checkpoint | 直近の保存時点からの変更だけを表示する |
+| Review Pull Request | 認証済みの `gh` を使って GitHub の PR を dffy で開く |
+
+Codex に依頼する直前に **Take Checkpoint** を選び、作業後に **Since Checkpoint** で差分を確認する。
+行に `c` でコメントを残し、[Codex に修正を依頼する](../dffy/README.md#codex)。
+
+`Cmd+Shift+P` で「Dffy」を検索すると、現在のペインのリポジトリを対象に次の操作を選べる。
+
+| パレットの項目 | 操作 |
+| --- | --- |
+| Toggle / Review Changes | フローティング表示の切り替え / 分割ペインで変更を監視 |
+| Review This Branch | デフォルトブランチとの分岐点から未コミット分を含めて比較 |
+| Take Checkpoint / Since Checkpoint | [チェックポイント](../dffy/README.md#チェックポイント) を保存 / 保存後の差分を分割ペインで表示 |
+| Go to File… / Go to Thread… | 変更ファイル / コメントを選んで差分を開く |
+| Open Threads… | 未解決のコメントを一覧し、返信や解決を行う |
+| Pull Requests… | GitHub の PR を dffy で開く |
+| Review with Agent… | 対応するエージェントにレビューを依頼 |
+| Show Review Block | [作業状況と指摘の一覧](../dffy/README.md#review-block) を開く。Rex Server 1.1 系のブロック機能が必要 |
 
 ## worktree を整理する
 
