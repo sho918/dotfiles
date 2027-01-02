@@ -1,6 +1,5 @@
 {
   "LuaSnip": { "branch": "master", "commit": "8f449f085441b134cc7c14f7b4cb55b881f6871a" },
-  "backend-wezterm": { "branch": "master", "commit": "ae840db696791f638c190c3e0534d2ddfcd5e6a7" },
   "blame-column.nvim": { "branch": "main", "commit": "42430c74d1c0093d892d6c877d08b132a8c21e88" },
   "blink.cmp": { "branch": "main", "commit": "78336bc89ee5365633bcf754d93df01678b5c08f" },
   "codediff.nvim": { "branch": "main", "commit": "5e9cbc13c5b542813a43217cb2d8d4cd30854899" },

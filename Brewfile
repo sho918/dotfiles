@@ -17,12 +17,9 @@ brew "zoxide"
 brew "jq"
 brew "yq"
 brew "mise"
-brew "tmux"
 brew "lazydocker"
 brew "direnv"
-brew "navi"
 brew "gh"
-brew "yazi"
 brew "eza"
 brew "mysql-client"
 brew "libpq"
@@ -64,10 +61,6 @@ cask "google-japanese-ime"
 # Browser
 cask "google-chrome"
 
-# UI
-tap "FelixKratz/formulae"
-brew "sketchybar"
-
 # App - Essential
 cask "karabiner-elements"
 cask "bitwarden"
@@ -80,7 +73,6 @@ cask "notion-calendar"
 cask "discord"
 
 # App - Dev
-cask "wezterm@latest"
 cask "rex-app"
 cask "obsidian"
 cask "zed"

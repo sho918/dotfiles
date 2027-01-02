@@ -18,9 +18,6 @@ brew bundle
 echo /opt/homebrew/bin/fish | sudo tee -a /etc/shells
 chsh -s /opt/homebrew/bin/fish
 
-# Install tmux plugin manager (Press `prefix + I` to install plugins)
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-
 # Install fisher
 curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher
 fisher update
@@ -30,7 +27,7 @@ mise install betterleaks
 git config --local core.hooksPath .githooks
 
 # Symlink
-mkdir -p ~/.config/{fish,tmux,alacritty,git,worktrunk,ghostty,cmux,tinycast,wezterm,navi,zed,yazi,mise,lazygit,sketchybar}
+mkdir -p ~/.config/{fish,git,worktrunk,tinycast,zed,mise,lazygit}
 mkdir -p ~/.config/fish/{completions,conf.d}
 ln -s (PWD)/.config/fish/config.fish ~/.config/fish/
 ln -s (PWD)/.config/fish/fish_plugins ~/.config/fish/
@@ -46,23 +43,14 @@ ln -s (PWD)/.config/git/allowed_signers ~/.config/git/
 ln -s (PWD)/.config/git/hooks ~/.config/git/
 ln -s (PWD)/.config/worktrunk/config.toml ~/.config/worktrunk/
 ln -s (PWD)/.config/worktrunk/commit.fish ~/.config/worktrunk/
-ln -s (PWD)/.config/ghostty/config ~/.config/ghostty/
-ln -s (PWD)/.config/cmux/settings.json ~/.config/cmux/
 ln -s (PWD)/.config/tinycast/settings.json ~/.config/tinycast/
-ln -s (PWD)/.config/wezterm/wezterm.lua ~/.config/wezterm/
-ln -s (PWD)/.config/wezterm/balance.lua ~/.config/wezterm/
 ln -s (PWD)/.config/rex ~/.config/
-ln -s (PWD)/.config/navi/config.yaml ~/.config/navi/
-ln -s (PWD)/.config/navi/cheats ~/.config/navi/cheats
 ln -s (PWD)/.config/television ~/.config/
-ln -s (PWD)/.config/yazi/flavors ~/.config/yazi/flavors
-ln -s (PWD)/.config/yazi/theme.toml ~/.config/yazi/
 ln -s (PWD)/.config/mise/config.toml ~/.config/mise/
 ln -s (PWD)/.config/lazygit/config.yml ~/.config/lazygit/
 ln -s (PWD)/.config/zed/settings.json ~/.config/zed/
 ln -s (PWD)/.config/zed/keymap.json ~/.config/zed/
 ln -s (PWD)/.config/nvim ~/.config/
-ln -s (PWD)/.config/sketchybar ~/.config/
 ln -s (PWD)/.config/stylua.toml ~/.config/stylua.toml
 ln -s (PWD)/.bashrc ~/.bashrc
 ln -s (PWD)/.ideavimrc ~/.ideavimrc

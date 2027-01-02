@@ -329,7 +329,7 @@ ESLint also needs a project-local ESLint installation and configuration. Use `:c
 - [`modes.nvim`](https://git.sr.ht/~mellow/modes.nvim) (SourceHut)
 - `TaDaa/vimade`
 - `keaising/im-select.nvim`
-- `smart-splits-nvim/smart-splits.nvim`, `smart-splits-nvim/backend-wezterm`
+- `smart-splits-nvim/smart-splits.nvim`
 - `andymass/vim-matchup`
 - `nvim-treesitter/nvim-treesitter`
 - `nvim-treesitter/nvim-treesitter-textobjects`
@@ -354,5 +354,5 @@ ESLint also needs a project-local ESLint installation and configuration. Use `:c
 - CodeDiff downloads its native diff library on first use.
 - `nvim-surround` v4 keeps the core `ys`, `ds`, and `cs` operations.
 - `modes.nvim` loads automatically from SourceHut and derives mode colors from the active theme; the previous `setup()` options are no longer used.
-- In Rex, smart-splits v3 moves between Neovim windows first. At an edge, normal-mode `Ctrl+H/J/K/L` moves to the adjacent Rex pane without wrapping. This requires `REX_BLOCK` and the `rex` CLI outside tmux. The [Rex configuration](../rex/README.md) binds the same keys in fish and sets Option to send Alt for terminal toggles.
-- Smart-splits enables its WezTerm backend only when both `WEZTERM_PANE` and `SMART_SPLITS_WEZTERM` are available. `.config/wezterm/wezterm.lua` loads the matching GUI plugin and blocks pane navigation while zoomed. Start a new WezTerm window after reloading its config to enable cross-pane navigation. Without a detected backend, movement stays within Neovim.
+- In normal mode, `Ctrl+H/J/K/L` moves between Neovim windows first. At an edge, smart-splits moves to the adjacent Rex pane without wrapping if `REX_BLOCK` is set and the `rex` CLI is available. Otherwise, movement stays within Neovim.
+- The [Rex configuration](../rex/README.md) binds the same keys in fish and sets Option to send Alt for terminal toggles.

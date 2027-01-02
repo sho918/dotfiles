@@ -124,18 +124,6 @@ fish_add_path $HOME/.rye/shims
 set -x PKG_CONFIG_PATH (brew --prefix)/opt/mysql-client/lib/pkgconfig
 
 #
-# yazi
-#
-function yy
-    set tmp (mktemp -t "yazi-cwd.XXXXXX")
-    yazi $argv --cwd-file="$tmp"
-    if set cwd (cat -- "$tmp"); and [ -n "$cwd" ]; and [ "$cwd" != "$PWD" ]
-        cd -- "$cwd"
-    end
-    rm -f -- "$tmp"
-end
-
-#
 # claude-code
 #
 # set -x CLAUDE_CODE_EFFORT_LEVEL max
