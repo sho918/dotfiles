@@ -100,41 +100,36 @@ rex.action({
 })
 rex.bind("ctrl+a>space", "swap_pane")
 
-local function floating(key, name, command)
-  rex.action({
-    name = name,
-    title = "Toggle Floating " .. command,
-    run = function(ctx)
-      for _, layer in ipairs(active_window().layers) do
-        if layer.kind == "floating" then
-          for _, block in ipairs(layer.blocks) do
-            if block.label == name then
-              local hide = block.block_id == ctx.block_id
-              assert(rex.session.set_layer_state({
-                layer_id = layer.layer_id,
-                state = hide and "minimized" or "normal",
-                focus = not hide,
-              }))
-              return
-            end
+rex.action({
+  name = "floating_fish",
+  title = "Toggle Floating fish",
+  run = function(ctx)
+    for _, layer in ipairs(active_window().layers) do
+      if layer.kind == "floating" then
+        for _, block in ipairs(layer.blocks) do
+          if block.label == "floating_fish" then
+            local hide = block.block_id == ctx.block_id
+            assert(rex.session.set_layer_state({
+              layer_id = layer.layer_id,
+              state = hide and "minimized" or "normal",
+              focus = not hide,
+            }))
+            return
           end
         end
       end
-      local process = assert(rex.block.call(terminal, "process", {}))
-      local cwd = (process.foreground or process.child).cwd
-      local layout = rex.layout.block({
-        flavor = terminal .. ".shell",
-        options = { cwd = assert(cwd), command = { command } },
-      })
-      layout.block.label = name
-      assert(rex.session.new_layer({ bounds = { 0.08, 0.08, 0.84, 0.84 }, layout = layout, focus = true }))
-    end,
-  })
-  rex.bind("ctrl+a>" .. key, name)
-end
-
-floating("t", "floating_fish", "fish")
-floating("shift+g", "floating_lazygit", "lazygit")
+    end
+    local process = assert(rex.block.call(terminal, "process", {}))
+    local cwd = (process.foreground or process.child).cwd
+    local layout = rex.layout.block({
+      flavor = terminal .. ".shell",
+      options = { cwd = assert(cwd), command = { "fish" } },
+    })
+    layout.block.label = "floating_fish"
+    assert(rex.session.new_layer({ bounds = { 0.08, 0.08, 0.84, 0.84 }, layout = layout, focus = true }))
+  end,
+})
+rex.bind("ctrl+a>t", "floating_fish")
 
 local function exec(argv, options)
   local result = assert(rex.exec(argv, options))

@@ -1,4 +1,0 @@
-git:
-  diffRenderers:
-    - command: git-split-diffs --color | less -RFX
-      colorArg: never

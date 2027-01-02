@@ -137,9 +137,6 @@ map("v", "<C-j>", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
 map("v", "<C-k>", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
 
 -- Git
-map("n", "<leader>gg", module_call("snacks", "lazygit.open"), { desc = "LazyGit" })
-map("n", "<leader>gl", module_call("snacks", "lazygit.log"), { desc = "LazyGit Log" })
-map("n", "<leader>gf", module_call("snacks", "lazygit.log_file"), { desc = "LazyGit: Current File History" })
 map("n", "<leader>gd", "<cmd>CodeDiff<cr>", { desc = "Git Diff (Working Tree)" })
 map("n", "<leader>gD", "<cmd>CodeDiff HEAD~1<cr>", { desc = "Git Diff (Prev Commit)" })
 map("n", "<leader>gh", "<cmd>CodeDiff history %<cr>", { desc = "Git File History" })

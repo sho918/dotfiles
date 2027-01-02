@@ -154,9 +154,6 @@ Files are saved explicitly with `:w`, `Ctrl-S` or `<leader>ww`. Leaving Insert m
 | Line Move    | Visual `<M-l>`      | Move selection right (`mini.move`)                    |
 | Line Move    | Visual `<M-j>`      | Move selection down (`mini.move`)                     |
 | Line Move    | Visual `<M-k>`      | Move selection up (`mini.move`)                       |
-| Git          | `<leader>gg`        | LazyGit                                |
-| Git          | `<leader>gl`        | LazyGit log                            |
-| Git          | `<leader>gf`        | LazyGit current file history            |
 | Git          | `<leader>gd`        | CodeDiff worktree                      |
 | Git          | `<leader>gD`        | CodeDiff previous commit               |
 | Git          | `<leader>gs`        | CodeDiff staged                        |
@@ -347,7 +344,7 @@ ESLint also needs a project-local ESLint installation and configuration. Use `:c
 
 - `mini.hipatterns` highlights task markers. `<leader>ft` uses Snacks grep to find markers such as `TODO:` and `FIXME:` across the project.
 - Selecting a commit in a Snacks Git history picker opens CodeDiff history without changing the working tree.
-- Snacks provides notifications, pickers and lazygit integration. Noice handles message routing, the command line, hover and automatic signature help.
+- Snacks provides notifications and pickers. Noice handles message routing, the command line, hover and automatic signature help.
 - Neovim handles `*` and `g*` without moving the cursor to the next match. Use `n` and `N` to navigate matches.
 - The built-in `[d` and `]d` mappings accept a count and show diagnostic details after each jump.
 - CodeDiff v4 replaces Diffview. Existing Git prefixes stay the same; `<leader>gq` closes a CodeDiff view and `<leader>gt` toggles the file panel in its explorer view.
